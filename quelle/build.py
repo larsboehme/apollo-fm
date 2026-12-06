@@ -238,7 +238,7 @@ def cta(tiefe):
 
 
 def formular(prefix, tiefe):
-    obj = ['Büro / Verwaltung', 'Gastronomie', 'Arztpraxis / MVZ', 'Sonstiges Gewerbeobjekt']
+    obj = ['Büro / Verwaltung', 'Gastronomie', 'Arztpraxis', 'Sonstiges Gewerbeobjekt']
     leist = [l['titel'] for l in LEISTUNGEN]
     opt = lambda xs: ''.join(f'<option>{E(x)}</option>' for x in xs)
     def feld(name, label, typ='text', req=True, auto='', extra='', hint=''):

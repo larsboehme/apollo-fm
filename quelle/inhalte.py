@@ -39,7 +39,7 @@ LEISTUNGEN = [
          alt='Reinigungskraft wischt einen Schreibtisch in einem hellen Großraumbüro ab',
          kurz='Die laufende Reinigung Ihrer Büro-, Praxis- oder Gastronomieflächen nach festem Plan, außerhalb Ihrer Öffnungszeiten.',
          meta='Schwerpunkt · täglich bis wöchentlich',
-         text=['Unterhaltsreinigung ist unser Kerngeschäft. Wir übernehmen die regelmäßige Reinigung von Büros, Verwaltungen, Arztpraxen, MVZ und Gastronomiebetrieben in Duisburg und Umgebung, von einmal pro Woche bis täglich.',
+         text=['Unterhaltsreinigung ist unser Kerngeschäft. Wir übernehmen die regelmäßige Reinigung von Büros, Verwaltungen, Arztpraxen und Gastronomiebetrieben in Duisburg und Umgebung, von einmal pro Woche bis täglich.',
                'Gereinigt wird mit eigenem Objektschlüssel vor oder nach Ihren Geschäftszeiten, damit Ihr Betrieb ungestört läuft. Was in welchem Rhythmus erledigt wird, steht im Leistungsverzeichnis, das wir nach der Besichtigung gemeinsam mit Ihnen festlegen. Daraus ergibt sich eine feste Monatspauschale.'],
          punkte=['Arbeitsplätze, Besprechungsräume, Empfang', 'Böden saugen und feucht wischen', 'Sanitärräume reinigen und desinfizieren', 'Küchen, Teeküchen und Sozialräume', 'Abfall entsorgen, Verbrauchsmaterial auffüllen', 'Feste Teams, die Ihr Objekt kennen']),
     dict(id='glasreinigung', titel='Glas- und Fensterreinigung', icon='window', bild='glas-und-fensterreinigung',
@@ -100,7 +100,7 @@ BRANCHEN = [
     dict(icon='utensils', titel='Gastronomie',
          text='Gasträume, Theke, Sanitär und Nebenräume, im Takt Ihrer Öffnungszeiten. Vor dem ersten Gast ist alles fertig.',
          punkte=['Einsätze nach Schließung oder vor Öffnung', 'Bodenpflege je nach Belag, auch maschinell', 'Sanitärbereiche mit Gästeanspruch']),
-    dict(icon='stethoscope', titel='Arztpraxen und MVZ',
+    dict(icon='stethoscope', titel='Arztpraxen',
          text='Behandlungs- und Wartebereiche, Empfang und Sanitär, mit sauberer Trennung der Bereiche und nachvollziehbarem Ablauf.',
          punkte=['Frischer Wischbezug für jeden Bereich', 'Reinigung nach Praxisschluss oder am Wochenende', 'Abgestimmt auf Ihren Hygieneplan']),
 ]
