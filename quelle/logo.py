@@ -128,7 +128,7 @@ if __name__ == '__main__':
     a = os.path.join(OUT, 'assets')
     W = lambda n, t: open(os.path.join(a, n), 'w').write(t)
     W('img/logo-wortmarke.svg', serif_logo())
-    W('img/logo-wortmarke-weiss.svg', serif_logo('#FFFFFF', '#C9D3E3', GOLD))
+    W('img/logo-wortmarke-weiss.svg', serif_logo('#FFFFFF', '#C9D3E3', '#FFFFFF'))
     W('img/logo.svg', icon_svg())
     for n, px in [('favicon-32.png', 32), ('apple-touch-icon.png', 180), ('logo-192.png', 192), ('logo-512.png', 512)]:
         subprocess.run(['rsvg-convert', '-w', str(px), '-h', str(px), os.path.join(a, 'img/logo.svg'), '-o', os.path.join(a, n)], check=True)
