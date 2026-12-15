@@ -127,7 +127,7 @@ def icon_svg(bg=NAVY):
 if __name__ == '__main__':
     a = os.path.join(OUT, 'assets')
     W = lambda n, t: open(os.path.join(a, n), 'w').write(t)
-    W('img/logo-wortmarke.svg', serif_logo(NAVY, GREY, '#FFFFFF'))
+    W('img/logo-wortmarke.svg', serif_logo(NAVY, GREY, NAVY))
     W('img/logo-wortmarke-weiss.svg', serif_logo('#FFFFFF', '#C9D3E3', '#FFFFFF'))
     W('img/logo.svg', icon_svg())
     for n, px in [('favicon-32.png', 32), ('apple-touch-icon.png', 180), ('logo-192.png', 192), ('logo-512.png', 512)]:
