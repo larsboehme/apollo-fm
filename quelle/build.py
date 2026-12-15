@@ -186,7 +186,7 @@ def seite(pfad, tiefe, titel, beschreibung, inhalt, aktiv='', index=True, ld=Fal
 {band}
 <header class="site-header">
   <div class="wrap header-in">
-    <a class="brand" href="{link('', tiefe)}"><img src="{pre}assets/img/logo-wortmarke.svg" alt="{MARKE} – Startseite" width="401" height="120"></a>
+    <a class="brand" href="{link('', tiefe)}"><img src="{pre}assets/img/logo-wortmarke.svg" alt="{MARKE} – Startseite" width="376" height="80"></a>
     <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="hauptnavigation" aria-label="Menü öffnen">{ico('menu', 'ico i-open')}{ico('close', 'ico i-close')}</button>
     <nav class="nav" id="hauptnavigation" aria-label="Hauptnavigation">
       <ul>{nav_html}</ul>
@@ -202,7 +202,7 @@ def seite(pfad, tiefe, titel, beschreibung, inhalt, aktiv='', index=True, ld=Fal
   <div class="wrap">
     <div class="foot-grid">
       <div class="foot-brand">
-        <img src="{pre}assets/img/logo-wortmarke-weiss.svg" alt="{MARKE}" width="401" height="120" loading="lazy">
+        <img src="{pre}assets/img/logo-wortmarke-weiss.svg" alt="{MARKE}" width="376" height="80" loading="lazy">
         <p>Gebäudereinigung und Facility Management für Büro, Gastronomie und Praxen in {GEBIET}.</p>
       </div>
       <div><h2>Leistungen</h2><ul>{leist}</ul></div>
