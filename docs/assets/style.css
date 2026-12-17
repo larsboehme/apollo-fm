@@ -389,3 +389,90 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: var(--n
 .svc-ask:hover { transform: none; box-shadow: none; border-color: #E8C979; }
 .svc-ask h3 { margin-bottom: 8px; }
 .svc-ask p { color: #4B3E1E; font-size: .96rem; margin-bottom: 18px; }
+
+/* ================= Aufbau wie gebaeudeserviceboehme.de ================= */
+/* Kontaktleiste oben */
+.topbar { background: var(--navy-950); color: #C9D4E6; font-size: .88rem; }
+.topbar-in { display: flex; justify-content: space-between; gap: 16px; min-height: 40px; align-items: center; flex-wrap: wrap; }
+.topbar ul { display: flex; flex-wrap: wrap; gap: 6px 22px; }
+.topbar a, .topbar span { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; color: #DDE5F1; text-decoration: none; }
+.topbar a:hover { color: #fff; }
+.topbar .ico { width: 16px; height: 16px; color: var(--gold); }
+@media (max-width: 760px) { .topbar ul:last-child { display: none; } .topbar-in { justify-content: center; } }
+@media (max-width: 420px) { .topbar li:nth-child(2) { display: none; } }
+
+/* Hero mit Foto und Kontaktkarte */
+.hero-bild .hero-bg, .hero-bild picture { position: absolute; inset: 0; }
+.hero-bild picture img, .hero-bild .hero-bg { width: 100%; height: 100%; object-fit: cover; }
+.hero-bild::before { z-index: 1; background: linear-gradient(90deg, rgba(10, 20, 38, .94) 0%, rgba(14, 27, 51, .86) 48%, rgba(14, 27, 51, .62) 100%); }
+.hero-bild .hero-in { z-index: 2; grid-template-columns: minmax(0, 1.25fr) minmax(0, .75fr); }
+.hero-card { background: #fff; color: var(--ink); border-radius: var(--radius-lg); padding: 26px; box-shadow: var(--shadow-lg); }
+.hero-card-kicker { margin: 0 0 4px; font-weight: 700; font-size: .92rem; color: var(--gold-text); }
+.hero-card h2 { font-size: 1.45rem; margin-bottom: 16px; }
+.hero-tile { display: flex; align-items: center; gap: 14px; padding: 12px; margin-bottom: 10px; border: 1px solid var(--line); border-radius: 12px; text-decoration: none; }
+.hero-tile:hover { border-color: var(--navy-800); }
+.hero-tile-icon { display: inline-grid; place-items: center; width: 42px; height: 42px; border-radius: 10px; background: var(--navy-800); color: var(--gold); flex: none; }
+.hero-tile strong { display: block; font-size: 1.02rem; overflow-wrap: anywhere; }
+.hero-tile small { display: block; color: var(--muted); font-size: .85rem; }
+.hero-card .btn { margin-top: 6px; }
+.hero-card-note { margin: 12px 0 0; text-align: center; color: var(--muted); font-size: .85rem; }
+@media (max-width: 900px) { .hero-bild .hero-in { grid-template-columns: 1fr; } .hero-card { max-width: 520px; } }
+
+/* Leistungen gleichmäßig 4 × 2 */
+.services-even { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.svc-key { border-color: var(--navy-800); box-shadow: inset 0 3px 0 var(--gold); }
+@media (max-width: 1080px) { .services-even { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 600px) { .services-even { grid-template-columns: 1fr; } }
+
+.benefits-6 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@media (max-width: 900px) { .benefits-6 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 560px) { .benefits-6 { grid-template-columns: 1fr; } }
+.band-foot { margin: 28px 0 0; font-weight: 600; }
+.band-foot a { color: var(--navy-800); }
+.sectors-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+@media (max-width: 1080px) { .sectors-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 600px) { .sectors-4 { grid-template-columns: 1fr; } }
+
+/* Standort */
+.standort { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(28px, 5vw, 64px); align-items: center; }
+.standort h2 { margin-bottom: 14px; }
+.muted { color: var(--muted); }
+.orte { display: flex; flex-wrap: wrap; gap: 8px; margin: 18px 0 26px; }
+.orte li { padding: 6px 12px; border-radius: 999px; background: var(--navy-100); color: var(--navy-800); font-weight: 600; font-size: .92rem; }
+.standort-karte { border-radius: var(--radius-lg); overflow: hidden; border: 1px solid var(--line); box-shadow: var(--shadow); background: #fff; }
+.standort-pic { aspect-ratio: 16 / 9; }
+.standort-pic img { width: 100%; height: 100%; object-fit: cover; }
+.standort-info { padding: 22px 24px; display: grid; gap: 8px; }
+.standort-info address { color: var(--muted); }
+.standort-info a { display: inline-flex; align-items: center; gap: 10px; font-weight: 650; text-decoration: none; min-height: 32px; }
+.standort-info .ico { color: var(--gold-text); }
+@media (max-width: 860px) { .standort { grid-template-columns: 1fr; } }
+
+/* Unterseiten: Inhalt + Seitenleiste */
+.layout { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: clamp(28px, 4vw, 56px); align-items: start; }
+.layout-main > h2 { font-size: clamp(1.35rem, 2.2vw, 1.7rem); margin: 44px 0 16px; }
+.layout-main > h2:first-child { margin-top: 0; }
+.layout-main > p { color: #26334A; }
+.prose-lead p { font-size: 1.08rem; color: #26334A; }
+figure.detail-pic { margin: 28px 0 8px; }
+.sidebar { display: grid; gap: 16px; position: sticky; top: calc(var(--header-h) + 20px); }
+.side-links { display: grid; gap: 4px; }
+.side-links a { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 8px 10px; border-radius: 10px; text-decoration: none; font-weight: 600; }
+.side-links a:hover { background: var(--surface); }
+.side-links .ico { color: var(--gold-text); width: 20px; height: 20px; }
+.dots { list-style: disc; padding-left: 1.2em; display: grid; gap: 6px; color: #26334A; }
+.dots li::marker { color: var(--gold-text); }
+.dots-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 28px; }
+.dots a { color: var(--navy-800); }
+.minis { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.mini { padding: 20px; border: 1px solid var(--line); border-radius: var(--radius); background: #fff; }
+.mini h3 { font-size: 1.08rem; margin-bottom: 6px; }
+.mini p { margin: 0; color: var(--muted); font-size: .96rem; }
+.ablauf { margin: 0; padding-left: 1.3em; display: grid; gap: 10px; color: #26334A; }
+.ablauf li::marker { color: var(--gold-text); font-weight: 700; }
+.layout-main .card { margin-top: 48px; }
+.layout-main .card h2 { font-size: 1.5rem; margin-bottom: 8px; }
+.link-arrow { display: inline-flex; align-items: center; gap: 6px; margin-top: 12px; font-weight: 700; color: var(--navy-800); }
+@media (max-width: 960px) { .layout { grid-template-columns: 1fr; } .sidebar { position: static; } }
+@media (max-width: 600px) { .minis, .dots-2 { grid-template-columns: 1fr; } }
+.layout-main .checks { margin-bottom: 22px; }

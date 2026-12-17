@@ -6,6 +6,7 @@
 import os, sys, json, shutil, html
 from PIL import Image
 from inhalte import *
+from details import DETAILS, ABLAUF_LEISTUNG, WARUM, ZIELGRUPPEN, PAKETE, UEBER_UNS, DUISBURG
 
 HIER = os.path.dirname(os.path.abspath(__file__))
 MODUS = sys.argv[1] if len(sys.argv) > 1 else 'live'
@@ -115,7 +116,7 @@ def bilder_vorbereiten():
 
 
 # ---------------- Seitengerüst ----------------
-NAV = [('#leistungen', 'Leistungen'), ('#branchen', 'Branchen'), ('#ablauf', 'Ablauf'), ('#faq', 'FAQ'), ('kontakt/', 'Kontakt')]
+NAV = [('leistungen/', 'Leistungen'), ('standorte/duisburg/', 'Standort Duisburg'), ('ueber-uns/', 'Über uns'), ('kontakt/', 'Kontakt')]
 
 
 def csp():
@@ -147,7 +148,7 @@ def seite(pfad, tiefe, titel, beschreibung, inhalt, aktiv='', index=True, ld=Fal
     nav_html = ''.join(
         f'<li><a href="{link(h if not h.startswith("#") else h, tiefe)}"{" aria-current=" + chr(34) + "page" + chr(34) if h == aktiv else ""}>{t}</a></li>'
         for h, t in NAV)
-    leist = ''.join(f'<li><a href="{link("leistungen/#" + l["id"], tiefe)}">{l["titel"]}</a></li>' for l in LEISTUNGEN)
+    leist = ''.join(f'<li><a href="{link("leistungen/" + l["id"] + "/", tiefe)}">{l["titel"]}</a></li>' for l in LEISTUNGEN)
     band = ('<div class="draft-bar" role="note"><strong>Entwurf</strong> – nicht veröffentlicht. Registerdaten und Datenschutzangaben werden vor dem Livegang ergänzt.</div>'
             if ENTWURF else '')
     return f'''<!DOCTYPE html>
@@ -184,6 +185,10 @@ def seite(pfad, tiefe, titel, beschreibung, inhalt, aktiv='', index=True, ld=Fal
 <body>
 <a class="skip" href="#inhalt">Zum Inhalt springen</a>
 {band}
+<div class="topbar"><div class="wrap topbar-in">
+  <ul><li><a href="tel:{TEL_LINK}">{ico('phone')}{TEL}</a></li><li><a href="mailto:{EMAIL}">{ico('mail')}{EMAIL}</a></li></ul>
+  <ul><li><span>{ico('pin')}{STRASSE}, {PLZ} {ORT}</span></li><li><span>{ico('map')}{GEBIET_KURZ}</span></li></ul>
+</div></div>
 <header class="site-header">
   <div class="wrap header-in">
     <a class="brand" href="{link('', tiefe)}"><img src="{pre}assets/img/logo-wortmarke.svg" alt="{MARKE} – Startseite" width="376" height="80"></a>
@@ -207,8 +212,10 @@ def seite(pfad, tiefe, titel, beschreibung, inhalt, aktiv='', index=True, ld=Fal
       </div>
       <div><h2>Leistungen</h2><ul>{leist}</ul></div>
       <div><h2>Kontakt</h2><address>{E(ANZEIGENAME)}<br>{STRASSE}<br>{PLZ} {ORT}<br><a href="tel:{TEL_LINK}">{TEL}</a><br><a href="mailto:{EMAIL}">{EMAIL}</a></address></div>
-      <div><h2>Rechtliches</h2><ul>
-        <li><a href="{link('kontakt/', tiefe)}">Anfrage stellen</a></li>
+      <div><h2>Unternehmen</h2><ul>
+        <li><a href="{link('ueber-uns/', tiefe)}">Über uns</a></li>
+        <li><a href="{link('standorte/duisburg/', tiefe)}">Standort Duisburg</a></li>
+        <li><a href="{link('kontakt/', tiefe)}">Kontakt und Anfrage</a></li>
         <li><a href="{link('impressum/', tiefe)}">Impressum</a></li>
         <li><a href="{link('datenschutz/', tiefe)}">Datenschutz</a></li>
       </ul></div>
@@ -237,10 +244,10 @@ def cta(tiefe):
 </div></div></section>'''
 
 
-def formular(prefix, tiefe):
+def formular(prefix, tiefe, vorwahl=''):
     obj = ['Büro / Verwaltung', 'Gastronomie', 'Arztpraxis', 'Sonstiges Gewerbeobjekt']
     leist = [l['titel'] for l in LEISTUNGEN]
-    opt = lambda xs: ''.join(f'<option>{E(x)}</option>' for x in xs)
+    opt = lambda xs: ''.join(f'<option{" selected" if x == vorwahl else ""}>{E(x)}</option>' for x in xs)
     def feld(name, label, typ='text', req=True, auto='', extra='', hint=''):
         fid = f'{prefix}-{name}'
         hint_html = f'<span class="hint" id="{fid}-hint">{hint}</span>' if hint else ''
@@ -280,7 +287,7 @@ def kontakt_aside(tiefe):
     return f'''<div class="aside">
   <div class="aside-card">
     <h2>Direkt erreichen</h2>
-    <p>Rufen Sie an oder schreiben Sie uns. Ein paar Eckdaten zum Objekt reichen für den ersten Schritt.</p>
+    <p>Per Telefon oder E-Mail, wie es Ihnen lieber ist. Ein paar Eckdaten zum Objekt reichen für den ersten Schritt.</p>
     <ul class="c-list">
       <li><a href="tel:{TEL_LINK}">{ico('phone')}<span>{TEL}</span></a></li>
       <li><a href="mailto:{EMAIL}">{ico('mail')}<span>{EMAIL}</span></a></li>
@@ -296,141 +303,250 @@ def kontakt_aside(tiefe):
 
 # ---------------- Seiten ----------------
 
+def karten(t, liste=None):
+    return ''.join(f'''<article class="svc{' svc-key' if i == 0 else ''}">
+  <div class="svc-media">{bild(l['bild'], l['alt'], t, '(max-width: 600px) 100vw, (max-width: 1080px) 50vw, 300px')}</div>
+  <div class="svc-body">{'<span class="svc-tag">Schwerpunkt</span>' if i == 0 else ''}<h3><a href="{link('leistungen/' + l['id'] + '/', t)}">{l['titel']}</a></h3><p>{E(l['kurz'])}</p><span class="svc-more">Mehr erfahren {ico('arrow')}</span></div>
+</article>''' for i, l in enumerate(liste or LEISTUNGEN))
+
+
+def faq_html(items):
+    return '<div class="faq">' + ''.join(f'<details><summary>{E(q)}{ico("chev")}</summary><div class="faq-a"><p>{E(a)}</p></div></details>' for q, a in items) + '</div>'
+
+
+def kontakt_karte(t, titel='So erreichen Sie uns'):
+    return f'''<div class="hero-card">
+  <p class="hero-card-kicker">Direkter Draht</p>
+  <h2>{titel}</h2>
+  <a class="hero-tile" href="tel:{TEL_LINK}"><span class="hero-tile-icon">{ico('phone')}</span><span><strong>{TEL}</strong><small>Rufen Sie uns an</small></span></a>
+  <a class="hero-tile" href="mailto:{EMAIL}"><span class="hero-tile-icon">{ico('mail')}</span><span><strong>{EMAIL}</strong><small>Eckdaten zum Objekt genügen</small></span></a>
+  <a class="btn btn-gold btn-block" href="{link('kontakt/', t)}">{ico('doc')} Angebot anfragen</a>
+  <p class="hero-card-note">Besichtigung kostenlos · Festpreis · fester Ansprechpartner</p>
+</div>'''
+
+
 def startseite():
     t = 0
-    f = LEISTUNGEN[0]
-    feature = f'''<article class="svc svc-feature">
-  <div class="svc-media">{bild(f['bild'], f['alt'], t, '(max-width: 600px) 100vw, (max-width: 1080px) 100vw, 600px')}</div>
-  <div class="svc-body">
-    <span class="svc-tag">Unser Schwerpunkt</span>
-    <h3><a href="{link('leistungen/#' + f['id'], t)}">{f['titel']}</a></h3>
-    <p>{E(f['kurz'])}</p>
-    <ul class="svc-list">{''.join(f'<li>{ico("check")}<span>{E(p)}</span></li>' for p in f['punkte'][:4])}</ul>
-    <span class="svc-more">Mehr zur Unterhaltsreinigung {ico('arrow')}</span>
-  </div>
-</article>'''
-    cards = ''.join(f'''<article class="svc">
-  <div class="svc-media">{bild(l['bild'], l['alt'], t, '(max-width: 600px) 100vw, (max-width: 1080px) 50vw, 300px')}</div>
-  <div class="svc-body"><h3><a href="{link('leistungen/#' + l['id'], t)}">{l['titel']}</a></h3><p>{E(l['kurz'])}</p><span class="svc-more">Details {ico('arrow')}</span></div>
-</article>''' for l in LEISTUNGEN[1:])
-    branchen = ''.join(f'''<article class="sector"><span class="sector-ico">{ico(b['icon'])}</span><h3>{b['titel']}</h3><p>{E(b['text'])}</p>
-<ul>{''.join(f'<li>{ico("check")}<span>{E(p)}</span></li>' for p in b['punkte'])}</ul></article>''' for b in BRANCHEN)
-    vorteile = ''.join(f'<article class="benefit"><span class="benefit-ico">{ico(i)}</span><h3>{h}</h3><p>{E(x)}</p></article>' for i, h, x in VORTEILE)
+    warum = ''.join(f'<article class="benefit"><span class="benefit-ico">{ico(i)}</span><h3>{h}</h3><p>{E(x)}</p></article>' for i, h, x in WARUM)
     schritte = ''.join(f'<li class="step"><div class="step-top"><span class="step-ico">{ico(i)}</span><span class="step-label">Schritt {n}</span></div><h3>{h}</h3><p>{E(x)}</p></li>'
                        for n, (i, h, x) in enumerate(SCHRITTE, 1))
-    faq = ''.join(f'<details><summary>{E(q)}{ico("chev")}</summary><div class="faq-a"><p>{E(a)}</p></div></details>' for q, a in FAQ)
-    plan = ''.join(f'<li>{ico("check")}<span>{a}</span><span>{b}</span></li>' for a, b in
-                   [('Arbeitsplätze und Böden', 'Mo – Fr'), ('Sanitär und Küche', 'täglich'), ('Glasflächen', 'quartalsweise'), ('Objektkontrolle', 'wöchentlich')])
-    inhalt = f'''<section class="hero" aria-labelledby="hero-h">
-  {ORBIT}
+    ziel = ''.join(f'<article class="sector"><span class="sector-ico">{ico(i)}</span><h3>{h}</h3><p>{E(x)}</p></article>' for i, h, x in ZIELGRUPPEN)
+    inhalt = f'''<section class="hero hero-bild" aria-labelledby="hero-h">
+  {bild('hero', '', t, '100vw', cls='hero-bg', eager=True)}
   <div class="wrap hero-in">
     <div>
       <p class="kicker">Gebäudereinigung für Gewerbe in NRW</p>
-      <h1 id="hero-h">Saubere Räume, fester Preis, ein Ansprechpartner.</h1>
-      <p class="lead">{MARKE} reinigt Büros, Gastronomiebetriebe und Arztpraxen {GEBIET}. Mit Leistungsverzeichnis, monatlicher Pauschale und regelmäßiger Kontrolle vor Ort.</p>
+      <h1 id="hero-h">Professionelle Gebäudereinigung für Büro, Gastronomie und Praxis</h1>
+      <p class="lead">{MARKE} reinigt und betreut Büros, Gastronomiebetriebe und Arztpraxen {GEBIET}. Mit Leistungsverzeichnis, fester Monatspauschale und einem Ansprechpartner, der Ihr Objekt kennt.</p>
       <div class="hero-actions">
         <a class="btn btn-gold" href="{link('kontakt/', t)}">{ico('doc')} Kostenlose Besichtigung anfragen</a>
-        <a class="btn btn-ghost" href="tel:{TEL_LINK}">{ico('phone')} {TEL}</a>
+        <a class="btn btn-ghost" href="{link('leistungen/', t)}">Alle Leistungen {ico('arrow')}</a>
       </div>
-      <p class="hero-note">{ico('check')}<span><strong>Laufende Unterhaltsreinigung ab {MINDEST} netto im Monat.</strong> So bleibt Zeit für Betreuung und Kontrolle jedes einzelnen Objekts.</span></p>
+      <p class="hero-note">{ico('check')}<span>Laufende Unterhaltsreinigung für Gewerbe ab {MINDEST} netto im Monat.</span></p>
     </div>
-    <div class="hero-pic">
-      <div class="hero-photo">{bild('hero', 'Bürogebäude am Duisburger Innenhafen', t, '(max-width: 900px) 100vw, 560px', eager=True)}</div>
-      <div class="plan" aria-label="Beispiel für einen Reinigungsplan">
-        <div class="plan-head"><strong>Reinigungsplan</strong><small>Beispiel</small></div>
-        <ul>{plan}</ul>
-        <div class="plan-foot"><span>Monatspauschale</span><span>fest vereinbart</span></div>
-      </div>
-    </div>
+    {kontakt_karte(t)}
   </div>
 </section>
 <div class="facts"><div class="wrap"><ul>
-  <li>{ico('euro')}Fester Monatspreis</li><li>{ico('user')}Fester Ansprechpartner</li><li>{ico('eye')}Kontrolle vor Ort</li><li>{ico('pin')}{GEBIET_KURZ}</li>
+  <li>{ico('search')}Kostenlose Besichtigung</li><li>{ico('doc')}Festpreisangebot</li><li>{ico('user')}Fester Ansprechpartner</li><li>{ico('pin')}{GEBIET_KURZ}</li>
 </ul></div></div>
 
 <section class="band" id="leistungen" aria-labelledby="leistungen-h">
   <div class="wrap">
-    <div class="head"><p class="kicker">Leistungen</p><h2 id="leistungen-h">Laufende Reinigung im Mittelpunkt, alles Weitere aus einer Hand</h2>
-      <p>Die Unterhaltsreinigung ist unser Kern. Dazu kommen sieben Leistungen, die Sie einzeln ergänzen können, mit einem Ansprechpartner und einer Rechnung.</p></div>
-    <div class="services">{feature}{cards}<div class="svc svc-ask"><h3>Ihr Objekt braucht etwas anderes?</h3><p>Beschreiben Sie kurz, worum es geht. Wir sagen Ihnen offen, ob wir es leisten können.</p><a class="btn btn-navy btn-sm" href="{link('kontakt/', t)}">Anfrage stellen</a></div></div>
-    <div class="services-foot"><a class="btn btn-navy" href="{link('leistungen/', t)}">Alle Leistungen im Detail {ico('arrow')}</a><a class="btn btn-line" href="{link('kontakt/', t)}">Angebot anfragen</a></div>
+    <div class="head"><p class="kicker">Leistungen</p><h2 id="leistungen-h">Reinigung, Objektbetreuung und Außenanlagen aus einer Hand</h2>
+      <p>Einzeln buchbar oder als Paket, immer mit schriftlichem Plan, eingearbeitetem Team und fester Pauschale. Im Mittelpunkt steht die laufende Unterhaltsreinigung.</p></div>
+    <div class="services services-even">{karten(t)}</div>
+    <div class="services-foot"><a class="btn btn-gold" href="{link('kontakt/', t)}">{ico('doc')} Angebot anfragen</a><a class="btn btn-line" href="{link('leistungen/', t)}">Alle Leistungen im Überblick</a></div>
   </div>
 </section>
 
-<section class="band band-navy" id="branchen" aria-labelledby="branchen-h">
+<section class="band band-alt" id="warum" aria-labelledby="warum-h">
   <div class="wrap">
-    <div class="head"><p class="kicker">Branchen</p><h2 id="branchen-h">Spezialisiert auf drei Arten von Objekten</h2>
-      <p>Jede Branche hat ihre eigenen Zeiten, Flächen und Anforderungen. Darauf richten wir Plan, Team und Material aus.</p></div>
-    <div class="sectors">{branchen}</div>
-    <p class="sectors-note">Ihr Objekt passt in keine dieser Kategorien, etwa Kanzlei, Handel oder Gewerbehalle? Fragen Sie trotzdem an, wir sagen Ihnen ehrlich, ob es passt.</p>
-  </div>
-</section>
-
-<section class="band band-alt" id="vorteile" aria-labelledby="vorteile-h">
-  <div class="wrap">
-    <div class="head"><p class="kicker">Warum Apollo</p><h2 id="vorteile-h">Der Unterschied ist, dass jemand nachsieht</h2>
-      <p>Reinigungskräfte finden viele Anbieter. Entscheidend ist, dass die Arbeit regelmäßig geprüft wird und jemand ansprechbar ist, der das Objekt kennt.</p></div>
-    <div class="benefits">{vorteile}</div>
+    <div class="head"><p class="kicker">Warum Apollo</p><h2 id="warum-h">Ein Partner, auf den Sie sich verlassen können</h2></div>
+    <div class="benefits benefits-6">{warum}</div>
+    <p class="band-foot">Klingt passend? <a href="{link('kontakt/', t)}">Vereinbaren Sie jetzt Ihre kostenlose Besichtigung.</a></p>
   </div>
 </section>
 
 <section class="band" id="ablauf" aria-labelledby="ablauf-h">
   <div class="wrap">
-    <div class="head"><p class="kicker">Ablauf</p><h2 id="ablauf-h">In drei Schritten zur laufenden Reinigung</h2></div>
+    <div class="head"><p class="kicker">So einfach geht es</p><h2 id="ablauf-h">In drei Schritten zur laufenden Reinigung</h2></div>
     <ol class="steps">{schritte}</ol>
+    <p class="band-foot">Schritt 1 dauert zwei Minuten: <a href="{link('kontakt/', t)}">Anfrage stellen</a> oder <a href="tel:{TEL_LINK}">{TEL}</a> anrufen.</p>
   </div>
 </section>
 
-<section class="band band-flush" aria-labelledby="fit-h">
-  <div class="wrap"><div class="fit">
-    <div><h2 id="fit-h">Passt Apollo zu Ihrem Objekt?</h2>
-      <p>Wir konzentrieren uns auf laufende gewerbliche Reinigung ab {MINDEST} netto im Monat. Das entspricht grob einer Reinigung an mehreren Tagen pro Woche in einem Büro, einer Praxis oder einem Gastronomiebetrieb. Darunter können wir die Betreuung, die wir uns vornehmen, nicht wirtschaftlich leisten.</p></div>
-    <div class="fit-figure"><strong>ab {MINDEST}</strong><span>netto pro Monat, laufende Unterhaltsreinigung</span></div>
-  </div></div>
+<section class="band band-navy" id="branchen" aria-labelledby="branchen-h">
+  <div class="wrap">
+    <div class="head"><p class="kicker">Für wen wir arbeiten</p><h2 id="branchen-h">Lösungen für Büros, Gastronomie, Arztpraxen und Verwaltungen</h2></div>
+    <div class="sectors sectors-4">{ziel}</div>
+  </div>
+</section>
+
+<section class="band" id="standort" aria-labelledby="standort-h">
+  <div class="wrap standort">
+    <div>
+      <p class="kicker">Standort</p><h2 id="standort-h">Aus Duisburg für den Niederrhein, das Ruhrgebiet und Düsseldorf</h2>
+      <p class="muted">Unser Sitz liegt in Duisburg-Meiderich. Von hier aus betreuen wir Objekte in der ganzen Region, zum Beispiel in:</p>
+      <ul class="orte">{''.join(f'<li>{o}</li>' for o in ORTE)}</ul>
+      <a class="btn btn-navy" href="{link('standorte/duisburg/', t)}">Zum Standort Duisburg {ico('arrow')}</a>
+    </div>
+    <div class="standort-karte">
+      <div class="standort-pic">{bild('hero', 'Duisburger Innenhafen', t, '(max-width: 860px) 100vw, 520px')}</div>
+      <div class="standort-info"><h3>{MARKE}</h3><address>{STRASSE}<br>{PLZ} {ORT}</address><a href="tel:{TEL_LINK}">{ico('phone')}{TEL}</a><a href="mailto:{EMAIL}">{ico('mail')}{EMAIL}</a></div>
+    </div>
+  </div>
 </section>
 
 <section class="band band-alt" id="faq" aria-labelledby="faq-h">
   <div class="wrap">
-    <div class="head"><p class="kicker">FAQ</p><h2 id="faq-h">Häufige Fragen</h2></div>
-    <div class="faq">{faq}</div>
+    <div class="head"><p class="kicker">FAQ</p><h2 id="faq-h">Häufige Fragen an {MARKE}</h2></div>
+    {faq_html(FAQ)}
   </div>
 </section>
-
-<section class="band" id="kontakt" aria-labelledby="kontakt-h">
-  <div class="wrap">
-    <div class="head"><p class="kicker">Kontakt</p><h2 id="kontakt-h">Besichtigung und Angebot anfragen</h2>
-      <p>Schicken Sie uns ein paar Eckdaten zu Ihrem Objekt. Wir melden uns, um einen Termin zu vereinbaren.</p></div>
-    <div class="contact"><div class="card">{formular('s', t)}</div>{kontakt_aside(t)}</div>
-  </div>
-</section>'''
+{cta(t)}'''
     return seite('/', 0, f'Gebäudereinigung Duisburg | {MARKE}',
                  'Gebäudereinigung für Büro, Gastronomie und Arztpraxen am Niederrhein, im Ruhrgebiet und in Düsseldorf. Fester Monatspreis, fester Ansprechpartner.',
                  inhalt, aktiv='', ld=True)
 
 
+def page_head(t, crumbs, h1, lead):
+    cr = ''.join(f'<li><a href="{link(h, t)}">{n}</a></li>' for h, n in crumbs[:-1]) + f'<li aria-current="page">{crumbs[-1][1]}</li>'
+    return f'''<section class="page-head">{ORBIT}<div class="wrap">
+  <nav class="crumbs" aria-label="Brotkrumen"><ol>{cr}</ol></nav>
+  <h1>{h1}</h1>
+  <p>{lead}</p>
+</div></section>'''
+
+
 def leistungsseite():
     t = 1
-    toc = ''.join(f'<a href="#{l["id"]}">{ico(l["icon"])}{l["titel"]}</a>' for l in LEISTUNGEN)
-    teile = ''
-    for n, l in enumerate(LEISTUNGEN):
-        alt = ' band-alt' if n % 2 else ''
-        text = ''.join(f'<p>{E(x)}</p>' for x in l['text'])
-        teile += f'''<section class="band{alt}" id="{l['id']}" aria-labelledby="{l['id']}-h"><div class="wrap detail">
-  <div><span class="detail-meta">{E(l['meta'])}</span><h2 id="{l['id']}-h">{l['titel']}</h2>{text}{checks(l['punkte'])}
-    <a class="btn btn-gold" href="{link('kontakt/', t)}">{ico('doc')} {l['titel']} anfragen</a></div>
-  <div class="detail-pic">{bild(l['bild'], l['alt'], t, '(max-width: 860px) 100vw, 520px')}</div>
+    pakete = ''.join(f'<article class="benefit"><h3>{h}</h3><p>{E(x)}</p></article>' for h, x in PAKETE)
+    inhalt = page_head(t, [('', 'Startseite'), ('leistungen/', 'Leistungen')], 'Unsere Leistungen im Überblick',
+                       'Von der täglichen Unterhaltsreinigung über Glas und Haustechnik bis zur Bauendreinigung vor der Eröffnung. Jede Leistung mit Leistungsverzeichnis und festem Preis.')
+    inhalt += f'''<section class="band" aria-labelledby="alle-h"><div class="wrap"><h2 class="sr-only" id="alle-h">Alle Leistungen</h2><div class="services services-even">{karten(t)}</div></div></section>
+<section class="band band-alt" aria-labelledby="pakete-h"><div class="wrap">
+  <div class="head"><p class="kicker">Kombinieren</p><h2 id="pakete-h">Typische Pakete</h2><p>Die meisten Kunden kombinieren mehrere Leistungen. Ein Ansprechpartner, eine Rechnung.</p></div>
+  <div class="benefits">{pakete}</div>
 </div></section>
-'''
-    inhalt = f'''<section class="page-head">{ORBIT}<div class="wrap">
-  <nav class="crumbs" aria-label="Brotkrumen"><ol><li><a href="{link('', t)}">Startseite</a></li><li aria-current="page">Leistungen</li></ol></nav>
-  <h1>Unsere Leistungen</h1>
-  <p>Laufende Unterhaltsreinigung für Büro, Gastronomie und Praxen, ergänzt um sieben Leistungen rund um Ihr Objekt. Alles mit Leistungsverzeichnis und festem Preis.</p>
-</div></section>
-<div class="toc-band"><div class="wrap"><nav class="toc" aria-label="Leistungen auf dieser Seite">{toc}</nav></div></div>
-{teile}{cta(t)}'''
+{cta(t)}'''
     return seite('/leistungen/', t, f'Leistungen | {MARKE}',
                  'Unterhaltsreinigung, Glasreinigung, Facility Management, Winterdienst und mehr für Gewerbe am Niederrhein, im Ruhrgebiet und in Düsseldorf.',
-                 inhalt, aktiv='#leistungen')
+                 inhalt, aktiv='leistungen/')
+
+
+def leistung_einzeln(l):
+    t = 2
+    d = DETAILS[l['id']]
+    intro = ''.join(f'<p>{E(x)}</p>' for x in l['text'])
+    vort = ''.join(f'<article class="mini"><h3>{h}</h3><p>{E(x)}</p></article>' for h, x in d['vorteile'])
+    ablauf = ''.join(f'<li><strong>{h}:</strong> {E(x)}</li>' for h, x in ABLAUF_LEISTUNG)
+    verw = [x for x in LEISTUNGEN if x['id'] in d['verwandt']]
+    verw_html = ''.join(f'<li><a href="{link("leistungen/" + x["id"] + "/", t)}">{ico(x["icon"])}<span>{x["titel"]}</span></a></li>' for x in verw)
+    inhalt = page_head(t, [('', 'Startseite'), ('leistungen/', 'Leistungen'), ('', l['titel'])], d['h1'], E(l['kurz']))
+    inhalt += f'''<section class="band"><div class="wrap layout">
+  <div class="layout-main">
+    <div class="prose-lead">{intro}</div>
+    <figure class="detail-pic">{bild(l['bild'], l['alt'], t, '(max-width: 900px) 100vw, 760px')}</figure>
+    <h2>{l['titel']}: Leistungen im Überblick</h2>
+    {checks(d['umfang'])}
+    <p><a class="btn btn-gold" href="#anfrage">{ico('doc')} {l['titel']} anfragen</a></p>
+    <h2>Für wen diese Leistung gedacht ist</h2>
+    <ul class="dots">{''.join(f'<li>{E(x)}</li>' for x in d['fuer'])}</ul>
+    <h2>Ihre Vorteile</h2>
+    <div class="minis">{vort}</div>
+    <h2>Ablauf</h2>
+    <ol class="ablauf">{ablauf}</ol>
+    <div class="card" id="anfrage">
+      <h2>Angebot für Ihre {l['titel']}</h2>
+      <p class="muted">Ein paar Angaben genügen. Danach schlagen wir Ihnen einen Termin für die Besichtigung vor.</p>
+      {formular('f', t, vorwahl=l['titel'])}
+    </div>
+  </div>
+  <aside class="sidebar" aria-label="Kontakt und weitere Leistungen">
+    <div class="aside-card"><h2>{l['titel']} anfragen</h2><p>Kostenlose Besichtigung, Festpreisangebot, fester Ansprechpartner.</p>
+      <ul class="c-list"><li><a href="tel:{TEL_LINK}">{ico('phone')}<span>{TEL}</span></a></li><li><a href="mailto:{EMAIL}">{ico('mail')}<span>{EMAIL}</span></a></li></ul></div>
+    <div class="aside-box"><h2>Verwandte Leistungen</h2><ul class="side-links">{verw_html}</ul></div>
+    <div class="aside-box"><h2>Standort</h2><ul class="side-links"><li><a href="{link('standorte/duisburg/', t)}">{ico('pin')}<span>{l['titel']} in Duisburg und Umgebung</span></a></li></ul></div>
+  </aside>
+</div></section>
+<section class="band band-alt" aria-labelledby="faq-h"><div class="wrap">
+  <div class="head"><p class="kicker">FAQ</p><h2 id="faq-h">Häufige Fragen zur {l['titel']}</h2></div>
+  {faq_html(d['faq'])}
+</div></section>
+{cta(t)}'''
+    titel = f'{l["titel"]} Duisburg | {MARKE}'
+    if len(titel) > 62:
+        titel = f'{l["titel"]} | {MARKE}'
+    besch = f'{l["kurz"]} {MARKE} aus Duisburg.'
+    if len(besch) > 165:
+        besch = l['kurz']
+    return seite(f'/leistungen/{l["id"]}/', t, titel, besch, inhalt, aktiv='leistungen/')
+
+
+def ueber_uns():
+    t = 1
+    u = UEBER_UNS
+    werte = ''.join(f'<article class="mini"><h3>{h}</h3><p>{E(x)}</p></article>' for h, x in u['werte'])
+    leist = ''.join(f'<li><a href="{link("leistungen/" + x["id"] + "/", t)}">{ico(x["icon"])}<span>{x["titel"]}</span></a></li>' for x in LEISTUNGEN)
+    inhalt = page_head(t, [('', 'Startseite'), ('ueber-uns/', 'Über uns')], f'Über {MARKE}', E(u['lead']))
+    inhalt += f'''<section class="band"><div class="wrap layout">
+  <div class="layout-main">
+    <h2>Wer wir sind</h2>{''.join(f'<p>{E(x)}</p>' for x in u['wer'])}
+    <h2>Wofür wir stehen</h2><div class="minis">{werte}</div>
+    <h2>Wie wir arbeiten</h2>{''.join(f'<p>{E(x)}</p>' for x in u['arbeit'])}
+    <h2>Unsere Region</h2><p>{E(u['region'])}</p>
+    <ul class="orte">{''.join(f'<li>{o}</li>' for o in ORTE)}</ul>
+  </div>
+  <aside class="sidebar" aria-label="Kontakt und Leistungen">
+    <div class="aside-card"><h2>Lernen Sie uns kennen</h2><p>Kostenlose Besichtigung, Festpreisangebot, fester Ansprechpartner.</p>
+      <ul class="c-list"><li><a href="tel:{TEL_LINK}">{ico('phone')}<span>{TEL}</span></a></li><li><a href="mailto:{EMAIL}">{ico('mail')}<span>{EMAIL}</span></a></li></ul></div>
+    <div class="aside-box"><h2>Unsere Leistungen</h2><ul class="side-links">{leist}</ul></div>
+  </aside>
+</div></section>
+{cta(t)}'''
+    return seite('/ueber-uns/', t, f'Über uns | {MARKE}',
+                 f'{MARKE} aus Duisburg: Gebäudereinigung und Objektbetreuung für Büro, Gastronomie und Arztpraxen mit festen Teams und Kontrolle vor Ort.',
+                 inhalt, aktiv='ueber-uns/')
+
+
+def standort_duisburg():
+    t = 2
+    d = DUISBURG
+    leist = ''.join(f'<li><a href="{link("leistungen/" + x["id"] + "/", t)}">{x["titel"]} Duisburg</a></li>' for x in LEISTUNGEN)
+    inhalt = page_head(t, [('', 'Startseite'), ('standorte/duisburg/', 'Standort Duisburg')], 'Gebäudereinigung und Objektbetreuung in Duisburg', E(d['lead']))
+    inhalt += f'''<section class="band"><div class="wrap layout">
+  <div class="layout-main">
+    <div class="prose-lead">{''.join(f'<p>{E(x)}</p>' for x in d['text'])}</div>
+    <figure class="detail-pic">{bild('hero', 'Bürogebäude am Duisburger Innenhafen', t, '(max-width: 900px) 100vw, 760px')}</figure>
+    <h2>Unsere Leistungen in Duisburg</h2>
+    <p>In Duisburg bieten wir das komplette Leistungsspektrum an, als Einzelleistung oder im Paket:</p>
+    <ul class="dots dots-2">{leist}</ul>
+    <h2>Einsatzgebiet in Duisburg</h2>
+    <p>Wir sind in allen Duisburger Stadtbezirken im Einsatz, unter anderem:</p>
+    <ul class="dots">{''.join(f'<li>{E(x)}</li>' for x in d['bezirke'])}</ul>
+    <h2>Über Duisburg hinaus</h2>
+    <p>Über die Stadtgrenze hinaus betreuen wir Objekte am Niederrhein, im westlichen Ruhrgebiet und in Düsseldorf, etwa in:</p>
+    <ul class="orte">{''.join(f'<li>{o}</li>' for o in d['umland'])}</ul>
+    <h2>Warum {MARKE} in Duisburg</h2>
+    {checks(d['warum'])}
+  </div>
+  <aside class="sidebar" aria-label="Kontakt">
+    <div class="aside-card"><h2>Anfrage für Duisburg</h2><p>Kostenlose Besichtigung, Festpreisangebot, fester Ansprechpartner.</p>
+      <ul class="c-list"><li><a href="tel:{TEL_LINK}">{ico('phone')}<span>{TEL}</span></a></li><li><a href="mailto:{EMAIL}">{ico('mail')}<span>{EMAIL}</span></a></li></ul>
+      <a class="btn btn-gold btn-block" href="{link('kontakt/', t)}">Angebot anfragen</a></div>
+    <div class="aside-box"><h2>Standort Duisburg</h2><address>{E(ANZEIGENAME)}<br>{STRASSE}<br>{PLZ} {ORT}</address>
+      <a class="link-arrow" href="https://www.google.com/maps/search/?api=1&amp;query=Auf+dem+Damm+112%2C+47137+Duisburg" rel="noopener" target="_blank">Route planen {ico('arrow')}</a></div>
+  </aside>
+</div></section>
+<section class="band band-alt" aria-labelledby="faq-h"><div class="wrap">
+  <div class="head"><p class="kicker">FAQ</p><h2 id="faq-h">Häufige Fragen zum Standort Duisburg</h2></div>
+  {faq_html(d['faq'])}
+</div></section>
+{cta(t)}'''
+    return seite('/standorte/duisburg/', t, f'Gebäudereinigung in Duisburg | {MARKE}',
+                 f'Gebäudereinigung und Facility Management in Duisburg: Sitz Auf dem Damm 112, im Einsatz in allen Stadtbezirken und der Region. Telefon {TEL}.',
+                 inhalt, aktiv='standorte/duisburg/')
 
 
 def kontaktseite():
@@ -494,7 +610,7 @@ def datenschutz():
   <p>Die Website wird über GitHub Pages bereitgestellt, einen Dienst der GitHub, Inc., USA. Beim Aufruf verarbeitet der Hoster technisch notwendige Daten, insbesondere IP-Adresse, Datum und Uhrzeit, aufgerufene Seite und Browserinformationen, um die Seite auszuliefern und die Sicherheit des Dienstes zu gewährleisten. Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO. Dabei kann eine Übermittlung in die USA stattfinden; <span class="ph">Grundlage der Übermittlung (z. B. EU-US Data Privacy Framework) vor Livegang prüfen</span>.</p>
   <h2>4. Kontaktformular</h2>
   <p>Wenn Sie das Formular nutzen, verarbeiten wir Ihre Angaben (Name, Unternehmen, E-Mail, optional Telefon, Angaben zum Objekt und Ihre Nachricht), um Ihre Anfrage zu bearbeiten und ein Angebot zu erstellen. Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO (vorvertragliche Maßnahmen).</p>
-  <p>Für den Versand nutzen wir den Dienst FormSubmit (formsubmit.co). Ihre Eingaben werden an FormSubmit übertragen und von dort per E-Mail an {EMAIL} weitergeleitet. <span class="ph">Sitz des Anbieters, Auftragsverarbeitung und Drittlandübermittlung vor Livegang prüfen</span>. Wenn Sie das nicht möchten, schreiben Sie uns direkt per E-Mail oder rufen Sie an.</p>
+  <p>Technisch läuft der Versand über FormSubmit (formsubmit.co). Ihre Eingaben werden an FormSubmit übertragen und von dort per E-Mail an {EMAIL} weitergeleitet. <span class="ph">Sitz des Anbieters, Auftragsverarbeitung und Drittlandübermittlung vor Livegang prüfen</span>. Alternativ erreichen Sie uns ohne Formular per E-Mail oder Telefon.</p>
   <h2>5. Kontakt per E-Mail oder Telefon</h2>
   <p>Wenn Sie uns per E-Mail oder Telefon kontaktieren, verarbeiten wir Ihre Angaben zur Bearbeitung Ihres Anliegens (Art. 6 Abs. 1 lit. b bzw. f DSGVO). Unser E-Mail-Postfach wird betrieben von: {ph('mail_anbieter', 'E-Mail-Anbieter')}.</p>
   <h2>6. Speicherdauer</h2>
@@ -519,7 +635,7 @@ def seite_404():
         s = s.replace('href="assets/', 'href="/assets/').replace('src="assets/', 'src="/assets/') \
              .replace('href="site.webmanifest"', 'href="/site.webmanifest"').replace('href="./"', 'href="/"') \
              .replace('href="kontakt/', 'href="/kontakt/').replace('href="leistungen/', 'href="/leistungen/') \
-             .replace('href="impressum/', 'href="/impressum/').replace('href="datenschutz/', 'href="/datenschutz/') \
+             .replace('href="impressum/', 'href="/impressum/').replace('href="ueber-uns/', 'href="/ueber-uns/').replace('href="standorte/', 'href="/standorte/').replace('href="datenschutz/', 'href="/datenschutz/') \
              .replace('href="./#', 'href="/#')
     return s
 
@@ -556,6 +672,10 @@ if __name__ == '__main__':
     og_bild()
     schreibe('index.html', startseite())
     schreibe('leistungen/index.html', leistungsseite())
+    for l in LEISTUNGEN:
+        schreibe(f'leistungen/{l["id"]}/index.html', leistung_einzeln(l))
+    schreibe('ueber-uns/index.html', ueber_uns())
+    schreibe('standorte/duisburg/index.html', standort_duisburg())
     schreibe('kontakt/index.html', kontaktseite())
     schreibe('impressum/index.html', impressum())
     schreibe('datenschutz/index.html', datenschutz())
@@ -569,7 +689,7 @@ if __name__ == '__main__':
     else:
         schreibe('robots.txt', f'User-agent: *\nAllow: /\nSitemap: {URL}/sitemap.xml\n')
         schreibe('sitemap.xml', '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
-                 ''.join(f'  <url><loc>{URL}{u}</loc></url>\n' for u in ['/', '/leistungen/', '/kontakt/']) + '</urlset>\n')
+                 ''.join(f'  <url><loc>{URL}{u}</loc></url>\n' for u in ['/', '/leistungen/'] + [f'/leistungen/{l["id"]}/' for l in LEISTUNGEN] + ['/ueber-uns/', '/standorte/duisburg/', '/kontakt/']) + '</urlset>\n')
     if not VORSCHAU:
         schreibe('CNAME', DOMAIN + '\n')
         schreibe('.nojekyll', '')

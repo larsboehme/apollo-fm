@@ -41,9 +41,9 @@ LEISTUNGEN = [
          kurz='Die laufende Reinigung Ihrer Büro-, Praxis- oder Gastronomieflächen nach festem Plan, außerhalb Ihrer Öffnungszeiten.',
          meta='Schwerpunkt · täglich bis wöchentlich',
          text=['Unterhaltsreinigung ist unser Kerngeschäft. Wir übernehmen die regelmäßige Reinigung von Büros, Verwaltungen, Arztpraxen und Gastronomiebetrieben am Niederrhein, im Ruhrgebiet und in Düsseldorf, von einmal pro Woche bis täglich.',
-               'Gereinigt wird mit eigenem Objektschlüssel vor oder nach Ihren Geschäftszeiten, damit Ihr Betrieb ungestört läuft. Was in welchem Rhythmus erledigt wird, steht im Leistungsverzeichnis, das wir nach der Besichtigung gemeinsam mit Ihnen festlegen. Daraus ergibt sich eine feste Monatspauschale.'],
+               'Wir arbeiten mit eigenem Objektschlüssel in den Randzeiten, sodass Ihre Mitarbeiter, Patienten oder Gäste davon nichts mitbekommen. Was in welchem Rhythmus erledigt wird, steht im Leistungsverzeichnis, das wir nach der Besichtigung gemeinsam mit Ihnen festlegen. Daraus ergibt sich eine feste Monatspauschale.'],
          punkte=['Arbeitsplätze, Besprechungsräume, Empfang', 'Böden saugen und feucht wischen', 'Sanitärräume reinigen und desinfizieren', 'Küchen, Teeküchen und Sozialräume', 'Abfall entsorgen, Verbrauchsmaterial auffüllen', 'Feste Teams, die Ihr Objekt kennen']),
-    dict(id='glasreinigung', titel='Glas- und Fensterreinigung', icon='window', bild='glas-und-fensterreinigung',
+    dict(id='glas-und-fensterreinigung', titel='Glas- und Fensterreinigung', icon='window', bild='glas-und-fensterreinigung',
          alt='Fensterreiniger zieht eine Glasfassade mit dem Abzieher ab',
          kurz='Fenster samt Rahmen, Glastüren, Trennwände und Schaufenster, im festen Turnus.',
          meta='quartalsweise oder halbjährlich',
@@ -114,7 +114,7 @@ VORTEILE = [
 ]
 
 SCHRITTE = [
-    ('search', 'Besichtigung', 'Sie schicken uns eine kurze Anfrage oder rufen an. Wir sehen uns Ihr Objekt kostenlos vor Ort an und klären Umfang, Rhythmus und Zeiten.'),
+    ('search', 'Besichtigung', 'Sie schicken uns eine kurze Anfrage oder rufen an. Wir kommen kostenlos vorbei und nehmen Flächen, Wünsche und Zeitfenster auf.'),
     ('doc', 'Festpreisangebot', 'Sie erhalten ein Leistungsverzeichnis mit allen Positionen und eine feste monatliche Pauschale. Sie sehen genau, was wann gemacht wird.'),
     ('check', 'Start mit Kontrolle', 'Das Team wird im Objekt eingearbeitet. In den ersten Wochen kontrollieren wir besonders häufig, danach in festen Abständen.'),
 ]
