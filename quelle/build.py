@@ -203,7 +203,7 @@ def seite(pfad, tiefe, titel, beschreibung, inhalt, aktiv='', index=True, ld=Fal
     <div class="foot-grid">
       <div class="foot-brand">
         <img src="{pre}assets/img/logo-wortmarke-weiss.svg" alt="{MARKE}" width="376" height="80" loading="lazy">
-        <p>Gebäudereinigung und Facility Management für Büro, Gastronomie und Praxen in {GEBIET}.</p>
+        <p>Gebäudereinigung und Facility Management für Büro, Gastronomie und Praxen {GEBIET}.</p>
       </div>
       <div><h2>Leistungen</h2><ul>{leist}</ul></div>
       <div><h2>Kontakt</h2><address>{E(ANZEIGENAME)}<br>{STRASSE}<br>{PLZ} {ORT}<br><a href="tel:{TEL_LINK}">{TEL}</a><br><a href="mailto:{EMAIL}">{EMAIL}</a></address></div>
@@ -325,9 +325,9 @@ def startseite():
   {ORBIT}
   <div class="wrap hero-in">
     <div>
-      <p class="kicker">Gebäudereinigung für Gewerbe in Duisburg</p>
+      <p class="kicker">Gebäudereinigung für Gewerbe in NRW</p>
       <h1 id="hero-h">Saubere Räume, fester Preis, ein Ansprechpartner.</h1>
-      <p class="lead">{MARKE} reinigt Büros, Gastronomiebetriebe und Arztpraxen in {GEBIET}. Mit Leistungsverzeichnis, monatlicher Pauschale und regelmäßiger Kontrolle vor Ort.</p>
+      <p class="lead">{MARKE} reinigt Büros, Gastronomiebetriebe und Arztpraxen {GEBIET}. Mit Leistungsverzeichnis, monatlicher Pauschale und regelmäßiger Kontrolle vor Ort.</p>
       <div class="hero-actions">
         <a class="btn btn-gold" href="{link('kontakt/', t)}">{ico('doc')} Kostenlose Besichtigung anfragen</a>
         <a class="btn btn-ghost" href="tel:{TEL_LINK}">{ico('phone')} {TEL}</a>
@@ -345,7 +345,7 @@ def startseite():
   </div>
 </section>
 <div class="facts"><div class="wrap"><ul>
-  <li>{ico('euro')}Fester Monatspreis</li><li>{ico('user')}Fester Ansprechpartner</li><li>{ico('eye')}Kontrolle vor Ort</li><li>{ico('pin')}{GEBIET}</li>
+  <li>{ico('euro')}Fester Monatspreis</li><li>{ico('user')}Fester Ansprechpartner</li><li>{ico('eye')}Kontrolle vor Ort</li><li>{ico('pin')}{GEBIET_KURZ}</li>
 </ul></div></div>
 
 <section class="band" id="leistungen" aria-labelledby="leistungen-h">
@@ -404,7 +404,7 @@ def startseite():
   </div>
 </section>'''
     return seite('/', 0, f'Gebäudereinigung Duisburg | {MARKE}',
-                 f'Unterhaltsreinigung für Büro, Gastronomie und Arztpraxen in {GEBIET}: fester Monatspreis, fester Ansprechpartner, regelmäßige Kontrolle vor Ort.',
+                 'Gebäudereinigung für Büro, Gastronomie und Arztpraxen am Niederrhein, im Ruhrgebiet und in Düsseldorf. Fester Monatspreis, fester Ansprechpartner.',
                  inhalt, aktiv='', ld=True)
 
 
@@ -429,7 +429,7 @@ def leistungsseite():
 <div class="toc-band"><div class="wrap"><nav class="toc" aria-label="Leistungen auf dieser Seite">{toc}</nav></div></div>
 {teile}{cta(t)}'''
     return seite('/leistungen/', t, f'Leistungen | {MARKE}',
-                 'Unterhaltsreinigung, Glasreinigung, Facility Management, Treppenhausreinigung, Bauendreinigung, Winterdienst, Außenanlagen und Entrümpelung in Duisburg und Umgebung.',
+                 'Unterhaltsreinigung, Glasreinigung, Facility Management, Winterdienst und mehr für Gewerbe am Niederrhein, im Ruhrgebiet und in Düsseldorf.',
                  inhalt, aktiv='#leistungen')
 
 
@@ -442,7 +442,7 @@ def kontaktseite():
 </div></section>
 <section class="band band-alt"><div class="wrap contact"><div class="card"><h2 class="sr-only">Anfrageformular</h2>{formular('k', t)}</div>{kontakt_aside(t)}</div></section>'''
     return seite('/kontakt/', t, f'Kontakt und Anfrage | {MARKE}',
-                 f'Kostenlose Besichtigung und Festpreisangebot für die Gebäudereinigung in {GEBIET}. Telefon {TEL}, E-Mail {EMAIL}.',
+                 f'Kostenlose Besichtigung und Festpreisangebot für die Gebäudereinigung {GEBIET}. Telefon {TEL}, E-Mail {EMAIL}.',
                  inhalt, aktiv='kontakt/')
 
 

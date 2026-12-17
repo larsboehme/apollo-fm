@@ -133,7 +133,8 @@ address { font-style: normal; }
 .band-navy .head p { color: #B9C6DB; }
 .kicker { display: inline-flex; align-items: center; gap: 8px; margin-bottom: 14px; font-weight: 700; font-size: .98rem; color: var(--gold-text); }
 .kicker::before { content: ""; width: 22px; height: 2px; background: currentColor; border-radius: 2px; }
-.band-navy .kicker, .hero .kicker { color: var(--gold); }
+.band-navy .kicker { color: var(--gold); }
+.hero .kicker { color: #FFFFFF; }
 
 /* ---------- Hero ---------- */
 .hero { position: relative; overflow: hidden; background: var(--navy-900); color: #fff; }

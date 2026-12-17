@@ -18,8 +18,9 @@ TEL_LINK = '+4920379908304'
 STRASSE = 'Auf dem Damm 112'
 PLZ = '47137'
 ORT = 'Duisburg'
-GEBIET = 'Duisburg und Umgebung'
-ORTE = ['Duisburg', 'Moers', 'Oberhausen', 'Mülheim an der Ruhr', 'Dinslaken', 'Rheinberg', 'Kamp-Lintfort', 'Neukirchen-Vluyn']
+GEBIET = 'am Niederrhein, im Ruhrgebiet und in Düsseldorf'   # wird als „… reinigt Büros {GEBIET}“ verwendet
+GEBIET_KURZ = 'Niederrhein · Ruhrgebiet · Düsseldorf'
+ORTE = ['Duisburg', 'Düsseldorf', 'Essen', 'Oberhausen', 'Mülheim an der Ruhr', 'Bottrop', 'Gelsenkirchen', 'Moers', 'Kamp-Lintfort', 'Wesel', 'Kevelaer', 'Emmerich']
 MINDEST = '1.000 €'
 FORM_ENDPOINT = 'https://formsubmit.co/ajax/' + EMAIL   # Versandweg im Live-Betrieb
 
@@ -39,7 +40,7 @@ LEISTUNGEN = [
          alt='Reinigungskraft wischt einen Schreibtisch in einem hellen Großraumbüro ab',
          kurz='Die laufende Reinigung Ihrer Büro-, Praxis- oder Gastronomieflächen nach festem Plan, außerhalb Ihrer Öffnungszeiten.',
          meta='Schwerpunkt · täglich bis wöchentlich',
-         text=['Unterhaltsreinigung ist unser Kerngeschäft. Wir übernehmen die regelmäßige Reinigung von Büros, Verwaltungen, Arztpraxen und Gastronomiebetrieben in Duisburg und Umgebung, von einmal pro Woche bis täglich.',
+         text=['Unterhaltsreinigung ist unser Kerngeschäft. Wir übernehmen die regelmäßige Reinigung von Büros, Verwaltungen, Arztpraxen und Gastronomiebetrieben am Niederrhein, im Ruhrgebiet und in Düsseldorf, von einmal pro Woche bis täglich.',
                'Gereinigt wird mit eigenem Objektschlüssel vor oder nach Ihren Geschäftszeiten, damit Ihr Betrieb ungestört läuft. Was in welchem Rhythmus erledigt wird, steht im Leistungsverzeichnis, das wir nach der Besichtigung gemeinsam mit Ihnen festlegen. Daraus ergibt sich eine feste Monatspauschale.'],
          punkte=['Arbeitsplätze, Besprechungsräume, Empfang', 'Böden saugen und feucht wischen', 'Sanitärräume reinigen und desinfizieren', 'Küchen, Teeküchen und Sozialräume', 'Abfall entsorgen, Verbrauchsmaterial auffüllen', 'Feste Teams, die Ihr Objekt kennen']),
     dict(id='glasreinigung', titel='Glas- und Fensterreinigung', icon='window', bild='glas-und-fensterreinigung',
@@ -122,7 +123,7 @@ FAQ = [
     ('Ab welchem Auftragsvolumen arbeiten Sie?',
      f'Für die laufende gewerbliche Unterhaltsreinigung nehmen wir Aufträge ab {MINDEST} netto im Monat an. So können wir jedem Objekt die Betreuung und Kontrolle geben, die es braucht. Ergänzende Leistungen wie Glasreinigung oder Winterdienst bieten wir vor allem zusätzlich zur Unterhaltsreinigung an.'),
     ('In welchem Gebiet sind Sie tätig?',
-     f'Unser Sitz ist in Duisburg. Wir betreuen Objekte in Duisburg und Umgebung, zum Beispiel in {", ".join(ORTE[1:-1])} und {ORTE[-1]}.'),
+     f'Unser Sitz ist in Duisburg. Wir betreuen Objekte am gesamten Niederrhein, im westlichen Ruhrgebiet und in Düsseldorf, zum Beispiel in {", ".join(ORTE[:-1])} und {ORTE[-1]}.'),
     ('Was kostet die Reinigung?',
      'Das hängt von Fläche, Ausstattung, Rhythmus und Leistungsumfang ab. Nach der kostenlosen Besichtigung bekommen Sie ein Leistungsverzeichnis mit fester Monatspauschale, damit Sie genau wissen, was Sie bezahlen.'),
     ('Wann wird gereinigt?',
