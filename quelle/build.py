@@ -60,10 +60,10 @@ def ico(n, cls='ico'):
 
 
 ORBIT = ('<svg class="hero-orbit" viewBox="0 0 720 720" aria-hidden="true" focusable="false">'
-         '<circle cx="360" cy="360" r="350" fill="none" stroke="#E0A82E" stroke-width="1.5"/>'
+         '<circle cx="360" cy="360" r="350" fill="none" stroke="#8FA6C8" stroke-width="1.5"/>'
          '<circle cx="360" cy="360" r="260" fill="none" stroke="#FFFFFF" stroke-width="1" stroke-dasharray="2 10"/>'
-         '<circle cx="360" cy="360" r="170" fill="none" stroke="#E0A82E" stroke-width="1"/>'
-         '<circle cx="610" cy="115" r="9" fill="#E0A82E"/></svg>')
+         '<circle cx="360" cy="360" r="170" fill="none" stroke="#8FA6C8" stroke-width="1"/>'
+         '<circle cx="610" cy="115" r="9" fill="#8FA6C8"/></svg>')
 
 # ---------------- Pfade ----------------
 
