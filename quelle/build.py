@@ -250,6 +250,7 @@ def seite(pfad, tiefe, titel, beschreibung, inhalt, aktiv='', index=True, ld=Fal
       <div><h2>Leistungen</h2><ul>{leist}</ul></div>
       <div><h2>Kontakt</h2><address>{E(ANZEIGENAME)}<br>{STRASSE}<br>{PLZ} {ORT}<br><a href="tel:{TEL_LINK}">{TEL}</a><br><a href="mailto:{EMAIL}">{EMAIL}</a></address></div>
       <div><h2>Branchen und Region</h2><ul>
+        <li><a href="{link('leistungen/unterhaltsreinigung/', tiefe)}">Unterhaltsreinigung</a></li>
         {''.join(f'<li><a href="{link("branchen/" + b["id"] + "/", tiefe)}">{b["kurztitel"]}</a></li>' for b in BRANCHEN_SEITEN)}
         <li><a href="{link('standorte/duisburg/', tiefe)}">Gebäudereinigung Duisburg</a></li>
         <li><a href="{link('einsatzgebiet/niederrhein/', tiefe)}">Gebäudereinigung Niederrhein</a></li>
@@ -611,15 +612,17 @@ def standort_duisburg():
 
 def branchen_index():
     t = 1
-    karten_b = ''.join(f'''<article class="benefit benefit-link"><span class="benefit-ico">{ico(b['icon'])}</span>
-  <h2 class="h3"><a href="{link('branchen/' + b['id'] + '/', t)}">{b['kurztitel']}</a></h2><p>{E(b['lead'])}</p><span class="svc-more">Mehr erfahren {ico('arrow')}</span></article>''' for b in BRANCHEN_SEITEN)
+    eintraege = [('sparkles', 'Unterhaltsreinigung', 'leistungen/unterhaltsreinigung/', 'Laufende Reinigung für alle Gewerbeobjekte nach festem Plan, außerhalb Ihrer Öffnungszeiten, mit fester Monatspauschale.')] + \
+                [(b['icon'], b['kurztitel'], 'branchen/' + b['id'] + '/', b['lead']) for b in BRANCHEN_SEITEN]
+    karten_b = ''.join(f'''<article class="benefit benefit-link"><span class="benefit-ico">{ico(i)}</span>
+  <h2 class="h3"><a href="{link(z, t)}">{h}</a></h2><p>{E(x)}</p><span class="svc-more">Mehr erfahren {ico('arrow')}</span></article>''' for i, h, z, x in eintraege)
     inhalt = page_head(t, [('', 'Startseite'), ('branchen/', 'Branchen')], 'Gebäudereinigung nach Branche',
                        'Büros, Arztpraxen und Gastronomie haben unterschiedliche Zeiten, Flächen und Anforderungen. Darauf richten wir Plan, Team und Material aus.')
-    inhalt += f'''<section class="band"><div class="wrap"><div class="benefits benefits-3">{karten_b}</div>
+    inhalt += f'''<section class="band"><div class="wrap"><div class="benefits">{karten_b}</div>
 <p class="band-foot">Ihr Objekt passt in keine dieser Kategorien, etwa Handel, Kanzlei oder Gewerbehalle? <a href="{link('kontakt/', t)}">Fragen Sie trotzdem an.</a></p></div></section>
 {cta(t)}'''
-    return seite('/branchen/', t, 'Branchen: Büro, Praxis, Gastronomie | Apollo FM',
-                 'Gebäudereinigung für Büros, Arztpraxen und Gastronomie in Duisburg und am Niederrhein, mit Reinigungsplan passend zu Ihrer Branche.',
+    return seite('/branchen/', t, 'Unterhalts-, Büro-, Praxis- & Gastroreinigung | Apollo FM',
+                 'Unterhaltsreinigung, Büroreinigung, Praxisreinigung und Gastronomiereinigung in Duisburg und am Niederrhein, mit Plan passend zu Ihrer Branche.',
                  inhalt, aktiv='branchen/', crumbs=[('', 'Startseite'), ('branchen/', 'Branchen')])
 
 
@@ -630,7 +633,8 @@ def branche(b):
     ablauf = ''.join(f'<li><strong>{h}:</strong> {E(x)}</li>' for h, x in ABLAUF_LEISTUNG)
     verw = [x for x in LEISTUNGEN if x['id'] in b['leistungen']]
     verw_html = ''.join(f'<li><a href="{link("leistungen/" + x["id"] + "/", t)}">{ico(x["icon"])}<span>{x["titel"]}</span></a></li>' for x in verw)
-    andere = ''.join(f'<li><a href="{link("branchen/" + x["id"] + "/", t)}">{ico(x["icon"])}<span>{x["kurztitel"]}</span></a></li>' for x in BRANCHEN_SEITEN if x['id'] != b['id'])
+    andere = f'<li><a href="{link("leistungen/unterhaltsreinigung/", t)}">{ico("sparkles")}<span>Unterhaltsreinigung</span></a></li>' + \
+             ''.join(f'<li><a href="{link("branchen/" + x["id"] + "/", t)}">{ico(x["icon"])}<span>{x["kurztitel"]}</span></a></li>' for x in BRANCHEN_SEITEN if x['id'] != b['id'])
     pic = f'<figure class="detail-pic">{bild(b["bild"], b["alt"], t, "(max-width: 900px) 100vw, 760px")}</figure>' if b['bild'] else ''
     inhalt = page_head(t, [('', 'Startseite'), ('branchen/', 'Branchen'), ('', b['kurztitel'])], b['h1'], E(b['lead']))
     inhalt += f'''<section class="band"><div class="wrap layout">
