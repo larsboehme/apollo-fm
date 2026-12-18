@@ -51,7 +51,7 @@
         if (first) first.focus();
       }
     });
-    window.matchMedia('(min-width: 961px)').addEventListener('change', function (m) { if (m.matches) setOpen(false, false); });
+    window.matchMedia('(min-width: 1301px)').addEventListener('change', function (m) { if (m.matches) setOpen(false, false); });
   }
 
   /* ---------- Kontaktformular ---------- */

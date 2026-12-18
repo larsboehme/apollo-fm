@@ -20,7 +20,7 @@ PLZ = '47137'
 ORT = 'Duisburg'
 GEBIET = 'am Niederrhein, im Ruhrgebiet und in Düsseldorf'   # wird als „… reinigt Büros {GEBIET}“ verwendet
 GEBIET_KURZ = 'Niederrhein · Ruhrgebiet · Düsseldorf'
-ORTE = ['Duisburg', 'Düsseldorf', 'Essen', 'Oberhausen', 'Mülheim an der Ruhr', 'Bottrop', 'Gelsenkirchen', 'Moers', 'Kamp-Lintfort', 'Wesel', 'Kevelaer', 'Emmerich']
+ORTE = ['Duisburg', 'Moers', 'Wesel', 'Kevelaer', 'Geldern', 'Kleve', 'Krefeld', 'Kamp-Lintfort', 'Dinslaken', 'Düsseldorf', 'Essen', 'Oberhausen', 'Mülheim an der Ruhr', 'Emmerich']
 MINDEST = '1.000 €'
 FORM_ENDPOINT = 'https://formsubmit.co/ajax/' + EMAIL   # Versandweg im Live-Betrieb
 

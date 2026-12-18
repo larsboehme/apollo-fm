@@ -31,6 +31,11 @@ cd quelle && python3 build.py && python3 pruefung.py   # pruefung.py braucht pla
 |---|---|
 | `/` | Hero, Leistungen (Schwerpunkt Unterhaltsreinigung + 7 weitere), Branchen, Vorteile, 3 Schritte, Qualifizierung ab 1.000 € netto/Monat, FAQ, Kontaktformular |
 | `/leistungen/` | alle 8 Leistungen im Detail |
+| `/leistungen/<leistung>/` | 8 Leistungsseiten (Überblick, Zielgruppen, Vorteile, Ablauf, Formular, FAQ) |
+| `/branchen/` + `/branchen/bueroreinigung/`, `/praxisreinigung/`, `/gastronomiereinigung/` | Branchenseiten |
+| `/standorte/duisburg/` | Standort Duisburg mit Stadtbezirken |
+| `/einsatzgebiet/niederrhein/` | Einsatzgebiet Niederrhein (Kreis Wesel, Kreis Kleve, Krefeld) |
+| `/ueber-uns/` | Über uns |
 | `/kontakt/` | Anfrageformular, Direktkontakt |
 | `/impressum/`, `/datenschutz/` | Entwurf mit Platzhaltern, `noindex` |
 | `/404.html` | Fehlerseite |
@@ -88,3 +93,21 @@ MX- und TXT-Einträge kommen aus der Google-Admin-Konsole (Domain-Bestätigung, 
 ## Bilder
 
 Alle Fotos wurden auf Logos und Beschriftungen des Gebäudeservice Böhme geprüft; Motive mit Böhme-Branding wurden zugeschnitten oder nicht verwendet. Ausgeliefert werden WebP (640/1200 px) mit JPEG-Fallback.
+
+## SEO
+
+Auf der Seite umgesetzt:
+- Eigener Titel (max. ca. 60 Zeichen) und eigene Beschreibung (max. ca. 160 Zeichen) je Seite, mit Keywords wie „Gebäudereinigung Duisburg“, „Niederrhein“, „Büroreinigung“, „Praxisreinigung“, „Gastronomiereinigung“
+- Eine H1 je Seite, saubere Überschriftenfolge, sprechende URLs, Canonical je Seite
+- Strukturierte Daten (JSON-LD): LocalBusiness mit Adresse, Telefon und Einsatzgebiet (Startseite), Service je Leistungs-/Branchenseite, FAQPage, BreadcrumbList, WebSite
+- Open-Graph-Bild passend zur Seite, `geo.region`/`geo.placename`
+- Interne Verlinkung: Leistungen ↔ Branchen ↔ Duisburg ↔ Niederrhein, Footer mit allen Kernseiten
+- Bilder als WebP mit Größenangaben, Lazy Loading, eigene Schrift ohne Fremdserver, kein Tracking
+- `sitemap.xml` mit allen indexierbaren Seiten (wird erst im Live-Modus erzeugt), `robots.txt`
+
+Nach dem Livegang (außerhalb des Codes, aber für Rankings entscheidend):
+1. Google Search Console: Domain bestätigen, Sitemap einreichen, Seiten zur Indexierung anfragen
+2. Google-Unternehmensprofil für Apollo anlegen (Kategorie „Gebäudereinigungsdienst“, Einzugsgebiet Niederrhein/Ruhrgebiet/Düsseldorf, Website apollo-fm.de). **Achtung:** Adresse und Telefonnummer 0203 79908304 werden auch von Hausverwaltung/Gebäudeservice Böhme genutzt. Google kann Profile mit gleicher Adresse und Nummer zusammenlegen oder ablehnen – für Apollo möglichst eine eigene Telefonnummer verwenden.
+3. Bing Webmaster Tools (Import aus Search Console)
+4. Einträge in Branchenverzeichnisse (Gelbe Seiten, Das Örtliche, 11880, IHK-Firmenverzeichnis) mit identischer Schreibweise von Name, Adresse, Telefon
+5. Erste Google-Bewertungen von echten Apollo-Kunden einholen

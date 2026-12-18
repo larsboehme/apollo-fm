@@ -4,9 +4,10 @@
   python3 build.py vorschau   -> ../vorschau (Links auf index.html, für Vorschau ohne Webserver)
 """
 import os, sys, json, shutil, html
+from datetime import date
 from PIL import Image
 from inhalte import *
-from details import DETAILS, ABLAUF_LEISTUNG, WARUM, ZIELGRUPPEN, PAKETE, UEBER_UNS, DUISBURG
+from details import DETAILS, ABLAUF_LEISTUNG, WARUM, ZIELGRUPPEN, PAKETE, UEBER_UNS, DUISBURG, BRANCHEN_SEITEN, NIEDERRHEIN
 
 HIER = os.path.dirname(os.path.abspath(__file__))
 MODUS = sys.argv[1] if len(sys.argv) > 1 else 'live'
@@ -116,7 +117,7 @@ def bilder_vorbereiten():
 
 
 # ---------------- Seitengerüst ----------------
-NAV = [('leistungen/', 'Leistungen'), ('standorte/duisburg/', 'Standort Duisburg'), ('ueber-uns/', 'Über uns'), ('kontakt/', 'Kontakt')]
+NAV = [('leistungen/', 'Leistungen'), ('branchen/', 'Branchen'), ('standorte/duisburg/', 'Duisburg'), ('einsatzgebiet/niederrhein/', 'Niederrhein'), ('ueber-uns/', 'Über uns')]
 
 
 def csp():
@@ -132,23 +133,57 @@ def ld_json():
         'image': URL + '/assets/og-image.jpg', 'logo': URL + '/assets/logo-512.png',
         'address': {'@type': 'PostalAddress', 'streetAddress': STRASSE, 'postalCode': PLZ, 'addressLocality': ORT,
                     'addressRegion': 'Nordrhein-Westfalen', 'addressCountry': 'DE'},
-        'areaServed': [{'@type': 'City', 'name': o} for o in ORTE],
+        'areaServed': AREA,
+        'priceRange': 'ab 1.000 € netto/Monat (laufende Unterhaltsreinigung)',
+        'sameAs': [],
         'knowsAbout': [l['titel'] for l in LEISTUNGEN],
     }
     if RECHTLICHES['firma']:
         org['legalName'] = RECHTLICHES['firma']
     faq = {'@context': 'https://schema.org', '@type': 'FAQPage',
            'mainEntity': [{'@type': 'Question', 'name': q, 'acceptedAnswer': {'@type': 'Answer', 'text': a}} for q, a in FAQ]}
-    return ''.join(f'<script type="application/ld+json">{json.dumps(x, ensure_ascii=False)}</script>' for x in (org, faq))
+    site = {'@context': 'https://schema.org', '@type': 'WebSite', '@id': URL + '/#website', 'url': URL + '/', 'name': MARKE, 'inLanguage': 'de-DE',
+            'publisher': {'@id': URL + '/#unternehmen'}}
+    return ld_tags([org, site, faq])
 
 
-def seite(pfad, tiefe, titel, beschreibung, inhalt, aktiv='', index=True, ld=False):
+AREA = ([{'@type': 'AdministrativeArea', 'name': n} for n in ('Niederrhein', 'Ruhrgebiet', 'Düsseldorf')] +
+        [{'@type': 'City', 'name': o} for o in ORTE])
+
+
+def ld_tags(objs):
+    return ''.join(f'<script type="application/ld+json">{json.dumps(x, ensure_ascii=False)}</script>' for x in objs if x)
+
+
+def ld_faq(items):
+    return {'@context': 'https://schema.org', '@type': 'FAQPage',
+            'mainEntity': [{'@type': 'Question', 'name': q, 'acceptedAnswer': {'@type': 'Answer', 'text': a}} for q, a in items]}
+
+
+def ld_service(name, beschreibung, pfad):
+    return {'@context': 'https://schema.org', '@type': 'Service', 'name': name, 'serviceType': name, 'description': beschreibung,
+            'url': URL + pfad, 'provider': {'@id': URL + '/#unternehmen', '@type': 'HomeAndConstructionBusiness', 'name': MARKE,
+                                             'telephone': TEL_LINK, 'address': {'@type': 'PostalAddress', 'streetAddress': STRASSE, 'postalCode': PLZ, 'addressLocality': ORT, 'addressCountry': 'DE'}},
+            'areaServed': AREA}
+
+
+def ld_breadcrumb(crumbs):
+    """crumbs: Liste (pfad, name) mit Pfad relativ zur Startseite, z. B. ('leistungen/', 'Leistungen')."""
+    return {'@context': 'https://schema.org', '@type': 'BreadcrumbList',
+            'itemListElement': [{'@type': 'ListItem', 'position': i, 'name': n, 'item': URL + '/' + p} for i, (p, n) in enumerate(crumbs, 1)]}
+
+
+def seite(pfad, tiefe, titel, beschreibung, inhalt, aktiv='', index=True, ld=False, crumbs=None, ld_extra=None, og=None):
     pre = '../' * tiefe
     robots = 'index, follow' if (index and not ENTWURF) else 'noindex, nofollow'
     nav_html = ''.join(
         f'<li><a href="{link(h if not h.startswith("#") else h, tiefe)}"{" aria-current=" + chr(34) + "page" + chr(34) if h == aktiv else ""}>{t}</a></li>'
         for h, t in NAV)
     leist = ''.join(f'<li><a href="{link("leistungen/" + l["id"] + "/", tiefe)}">{l["titel"]}</a></li>' for l in LEISTUNGEN)
+    og_name = og or 'hero'
+    og_url = f'{URL}/assets/img/{og_name}.jpg'
+    og_w, og_h = BILDMASSE.get(og_name, (1200, 630))
+    ld_html = (ld_json() if ld else '') + ld_tags((ld_extra or []) + ([ld_breadcrumb(crumbs)] if crumbs else []))
     band = ('<div class="draft-bar" role="note"><strong>Entwurf</strong> – nicht veröffentlicht. Registerdaten und Datenschutzangaben werden vor dem Livegang ergänzt.</div>'
             if ENTWURF else '')
     return f'''<!DOCTYPE html>
@@ -170,9 +205,11 @@ def seite(pfad, tiefe, titel, beschreibung, inhalt, aktiv='', index=True, ld=Fal
 <meta property="og:title" content="{E(titel)}">
 <meta property="og:description" content="{E(beschreibung)}">
 <meta property="og:url" content="{URL}{pfad}">
-<meta property="og:image" content="{URL}/assets/og-image.jpg">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
+<meta property="og:image" content="{og_url}">
+<meta property="og:image:width" content="{og_w}">
+<meta property="og:image:height" content="{og_h}">
+<meta name="geo.region" content="DE-NW">
+<meta name="geo.placename" content="Duisburg">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="{pre}assets/img/logo.svg" type="image/svg+xml">
 <link rel="icon" href="{pre}assets/favicon-32.png" sizes="32x32" type="image/png">
@@ -180,7 +217,7 @@ def seite(pfad, tiefe, titel, beschreibung, inhalt, aktiv='', index=True, ld=Fal
 <link rel="manifest" href="{pre}site.webmanifest">
 <link rel="preload" href="{pre}assets/fonts/dmsans-var.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{pre}assets/style.css?v={VERSION}">
-{ld_json() if ld else ''}
+{ld_html}
 </head>
 <body>
 <a class="skip" href="#inhalt">Zum Inhalt springen</a>
@@ -212,9 +249,13 @@ def seite(pfad, tiefe, titel, beschreibung, inhalt, aktiv='', index=True, ld=Fal
       </div>
       <div><h2>Leistungen</h2><ul>{leist}</ul></div>
       <div><h2>Kontakt</h2><address>{E(ANZEIGENAME)}<br>{STRASSE}<br>{PLZ} {ORT}<br><a href="tel:{TEL_LINK}">{TEL}</a><br><a href="mailto:{EMAIL}">{EMAIL}</a></address></div>
+      <div><h2>Branchen und Region</h2><ul>
+        {''.join(f'<li><a href="{link("branchen/" + b["id"] + "/", tiefe)}">{b["kurztitel"]}</a></li>' for b in BRANCHEN_SEITEN)}
+        <li><a href="{link('standorte/duisburg/', tiefe)}">Gebäudereinigung Duisburg</a></li>
+        <li><a href="{link('einsatzgebiet/niederrhein/', tiefe)}">Gebäudereinigung Niederrhein</a></li>
+      </ul></div>
       <div><h2>Unternehmen</h2><ul>
         <li><a href="{link('ueber-uns/', tiefe)}">Über uns</a></li>
-        <li><a href="{link('standorte/duisburg/', tiefe)}">Standort Duisburg</a></li>
         <li><a href="{link('kontakt/', tiefe)}">Kontakt und Anfrage</a></li>
         <li><a href="{link('impressum/', tiefe)}">Impressum</a></li>
         <li><a href="{link('datenschutz/', tiefe)}">Datenschutz</a></li>
@@ -330,12 +371,13 @@ def startseite():
     warum = ''.join(f'<article class="benefit"><span class="benefit-ico">{ico(i)}</span><h3>{h}</h3><p>{E(x)}</p></article>' for i, h, x in WARUM)
     schritte = ''.join(f'<li class="step"><div class="step-top"><span class="step-ico">{ico(i)}</span><span class="step-label">Schritt {n}</span></div><h3>{h}</h3><p>{E(x)}</p></li>'
                        for n, (i, h, x) in enumerate(SCHRITTE, 1))
-    ziel = ''.join(f'<article class="sector"><span class="sector-ico">{ico(i)}</span><h3>{h}</h3><p>{E(x)}</p></article>' for i, h, x in ZIELGRUPPEN)
+    ziel_links = [f'branchen/{b["id"]}/' for b in BRANCHEN_SEITEN] + ['leistungen/bauendreinigung/']
+    ziel = ''.join(f'<article class="sector"><span class="sector-ico">{ico(i)}</span><h3><a class="sector-link" href="{link(ziel_links[n], t)}">{h}</a></h3><p>{E(x)}</p><span class="sector-more">Mehr erfahren {ico("arrow")}</span></article>' for n, (i, h, x) in enumerate(ZIELGRUPPEN))
     inhalt = f'''<section class="hero hero-bild" aria-labelledby="hero-h">
   {bild('hero', '', t, '100vw', cls='hero-bg', eager=True)}
   <div class="wrap hero-in">
     <div>
-      <p class="kicker">Gebäudereinigung für Gewerbe in NRW</p>
+      <p class="kicker">Gebäudereinigung für Gewerbe in Duisburg und am Niederrhein</p>
       <h1 id="hero-h">Professionelle Gebäudereinigung für Büro, Gastronomie und Praxis</h1>
       <p class="lead">{MARKE} reinigt und betreut Büros, Gastronomiebetriebe und Arztpraxen {GEBIET}. Mit Leistungsverzeichnis, fester Monatspauschale und einem Ansprechpartner, der Ihr Objekt kennt.</p>
       <div class="hero-actions">
@@ -386,10 +428,10 @@ def startseite():
 <section class="band" id="standort" aria-labelledby="standort-h">
   <div class="wrap standort">
     <div>
-      <p class="kicker">Standort</p><h2 id="standort-h">Aus Duisburg für den Niederrhein, das Ruhrgebiet und Düsseldorf</h2>
-      <p class="muted">Unser Sitz liegt in Duisburg-Meiderich. Von hier aus betreuen wir Objekte in der ganzen Region, zum Beispiel in:</p>
+      <p class="kicker">Standort</p><h2 id="standort-h">Gebäudereinigung in Duisburg und am Niederrhein</h2>
+      <p class="muted">Unser Sitz liegt in Duisburg-Meiderich. Von hier aus betreuen wir Objekte am gesamten Niederrhein, im westlichen Ruhrgebiet und in Düsseldorf, zum Beispiel in:</p>
       <ul class="orte">{''.join(f'<li>{o}</li>' for o in ORTE)}</ul>
-      <a class="btn btn-navy" href="{link('standorte/duisburg/', t)}">Zum Standort Duisburg {ico('arrow')}</a>
+      <div class="btn-row"><a class="btn btn-navy" href="{link('standorte/duisburg/', t)}">Standort Duisburg {ico('arrow')}</a><a class="btn btn-line" href="{link('einsatzgebiet/niederrhein/', t)}">Einsatzgebiet Niederrhein {ico('arrow')}</a></div>
     </div>
     <div class="standort-karte">
       <div class="standort-pic">{bild('hero', 'Duisburger Innenhafen', t, '(max-width: 860px) 100vw, 520px')}</div>
@@ -405,8 +447,8 @@ def startseite():
   </div>
 </section>
 {cta(t)}'''
-    return seite('/', 0, f'Gebäudereinigung Duisburg | {MARKE}',
-                 'Gebäudereinigung für Büro, Gastronomie und Arztpraxen am Niederrhein, im Ruhrgebiet und in Düsseldorf. Fester Monatspreis, fester Ansprechpartner.',
+    return seite('/', 0, 'Gebäudereinigung Duisburg & Niederrhein | Apollo FM',
+                 'Gebäudereinigung für Büros, Arztpraxen und Gastronomie in Duisburg, am Niederrhein und in Düsseldorf. Fester Monatspreis und fester Ansprechpartner.',
                  inhalt, aktiv='', ld=True)
 
 
@@ -432,7 +474,19 @@ def leistungsseite():
 {cta(t)}'''
     return seite('/leistungen/', t, f'Leistungen | {MARKE}',
                  'Unterhaltsreinigung, Glasreinigung, Facility Management, Winterdienst und mehr für Gewerbe am Niederrhein, im Ruhrgebiet und in Düsseldorf.',
-                 inhalt, aktiv='leistungen/')
+                 inhalt, aktiv='leistungen/', crumbs=[('', 'Startseite'), ('leistungen/', 'Leistungen')])
+
+
+SEO_TITEL = {
+    'unterhaltsreinigung': 'Unterhaltsreinigung & Büroreinigung Duisburg | Apollo FM',
+    'glas-und-fensterreinigung': 'Glas- und Fensterreinigung Duisburg | Apollo FM',
+    'facility-management': 'Facility Management & Hausmeisterservice | Apollo FM',
+    'treppenhausreinigung': 'Treppenhausreinigung Duisburg & Niederrhein | Apollo FM',
+    'bauendreinigung': 'Bauendreinigung Duisburg & Niederrhein | Apollo FM',
+    'winterdienst': 'Winterdienst Gewerbe Duisburg & Niederrhein | Apollo FM',
+    'entruempelung': 'Entrümpelung Gewerbe Duisburg & Niederrhein | Apollo FM',
+    'aussenanlagen': 'Grünpflege & Außenanlagen Duisburg | Apollo FM',
+}
 
 
 def leistung_einzeln(l):
@@ -467,7 +521,8 @@ def leistung_einzeln(l):
     <div class="aside-card"><h2>{l['titel']} anfragen</h2><p>Kostenlose Besichtigung, Festpreisangebot, fester Ansprechpartner.</p>
       <ul class="c-list"><li><a href="tel:{TEL_LINK}">{ico('phone')}<span>{TEL}</span></a></li><li><a href="mailto:{EMAIL}">{ico('mail')}<span>{EMAIL}</span></a></li></ul></div>
     <div class="aside-box"><h2>Verwandte Leistungen</h2><ul class="side-links">{verw_html}</ul></div>
-    <div class="aside-box"><h2>Standort</h2><ul class="side-links"><li><a href="{link('standorte/duisburg/', t)}">{ico('pin')}<span>{l['titel']} in Duisburg und Umgebung</span></a></li></ul></div>
+    <div class="aside-box"><h2>Einsatzgebiet</h2><ul class="side-links"><li><a href="{link('standorte/duisburg/', t)}">{ico('pin')}<span>{l['titel']} in Duisburg</span></a></li><li><a href="{link('einsatzgebiet/niederrhein/', t)}">{ico('map')}<span>{l['titel']} am Niederrhein</span></a></li></ul></div>
+    <div class="aside-box"><h2>Branchen</h2><ul class="side-links">{''.join(f'<li><a href="{link("branchen/" + b["id"] + "/", t)}">{ico(b["icon"])}<span>{b["kurztitel"]}</span></a></li>' for b in BRANCHEN_SEITEN)}</ul></div>
   </aside>
 </div></section>
 <section class="band band-alt" aria-labelledby="faq-h"><div class="wrap">
@@ -475,13 +530,16 @@ def leistung_einzeln(l):
   {faq_html(d['faq'])}
 </div></section>
 {cta(t)}'''
-    titel = f'{l["titel"]} Duisburg | {MARKE}'
-    if len(titel) > 62:
-        titel = f'{l["titel"]} | {MARKE}'
-    besch = f'{l["kurz"]} {MARKE} aus Duisburg.'
-    if len(besch) > 165:
-        besch = l['kurz']
-    return seite(f'/leistungen/{l["id"]}/', t, titel, besch, inhalt, aktiv='leistungen/')
+    titel = SEO_TITEL[l['id']]
+    besch = f'{l["titel"]} in Duisburg, am Niederrhein und in Düsseldorf: {l["kurz"][0].lower() + l["kurz"][1:]}'
+    if len(besch) > 160:
+        besch = f'{l["titel"]} in Duisburg und am Niederrhein. {l["kurz"]}'
+    if len(besch) > 160:
+        besch = besch[:157].rsplit(' ', 1)[0] + ' …'
+    pfad = f'/leistungen/{l["id"]}/'
+    return seite(pfad, t, titel, besch, inhalt, aktiv='leistungen/', og=l['bild'],
+                 crumbs=[('', 'Startseite'), ('leistungen/', 'Leistungen'), (pfad[1:], l['titel'])],
+                 ld_extra=[ld_service(l['titel'], l['kurz'], pfad), ld_faq(d['faq'])])
 
 
 def ueber_uns():
@@ -507,7 +565,7 @@ def ueber_uns():
 {cta(t)}'''
     return seite('/ueber-uns/', t, f'Über uns | {MARKE}',
                  f'{MARKE} aus Duisburg: Gebäudereinigung und Objektbetreuung für Büro, Gastronomie und Arztpraxen mit festen Teams und Kontrolle vor Ort.',
-                 inhalt, aktiv='ueber-uns/')
+                 inhalt, aktiv='ueber-uns/', crumbs=[('', 'Startseite'), ('ueber-uns/', 'Über uns')])
 
 
 def standort_duisburg():
@@ -528,6 +586,7 @@ def standort_duisburg():
     <h2>Über Duisburg hinaus</h2>
     <p>Über die Stadtgrenze hinaus betreuen wir Objekte am Niederrhein, im westlichen Ruhrgebiet und in Düsseldorf, etwa in:</p>
     <ul class="orte">{''.join(f'<li>{o}</li>' for o in d['umland'])}</ul>
+    <p><a class="link-arrow" href="{link('einsatzgebiet/niederrhein/', t)}">Gebäudereinigung am Niederrhein {ico('arrow')}</a></p>
     <h2>Warum {MARKE} in Duisburg</h2>
     {checks(d['warum'])}
   </div>
@@ -544,9 +603,109 @@ def standort_duisburg():
   {faq_html(d['faq'])}
 </div></section>
 {cta(t)}'''
-    return seite('/standorte/duisburg/', t, f'Gebäudereinigung in Duisburg | {MARKE}',
+    return seite('/standorte/duisburg/', t, 'Gebäudereinigung Duisburg | Apollo FM',
                  f'Gebäudereinigung und Facility Management in Duisburg: Sitz Auf dem Damm 112, im Einsatz in allen Stadtbezirken und der Region. Telefon {TEL}.',
-                 inhalt, aktiv='standorte/duisburg/')
+                 inhalt, aktiv='standorte/duisburg/', crumbs=[('', 'Startseite'), ('standorte/duisburg/', 'Standort Duisburg')],
+                 ld_extra=[ld_faq(d['faq'])])
+
+
+def branchen_index():
+    t = 1
+    karten_b = ''.join(f'''<article class="benefit benefit-link"><span class="benefit-ico">{ico(b['icon'])}</span>
+  <h2 class="h3"><a href="{link('branchen/' + b['id'] + '/', t)}">{b['kurztitel']}</a></h2><p>{E(b['lead'])}</p><span class="svc-more">Mehr erfahren {ico('arrow')}</span></article>''' for b in BRANCHEN_SEITEN)
+    inhalt = page_head(t, [('', 'Startseite'), ('branchen/', 'Branchen')], 'Gebäudereinigung nach Branche',
+                       'Büros, Arztpraxen und Gastronomie haben unterschiedliche Zeiten, Flächen und Anforderungen. Darauf richten wir Plan, Team und Material aus.')
+    inhalt += f'''<section class="band"><div class="wrap"><div class="benefits benefits-3">{karten_b}</div>
+<p class="band-foot">Ihr Objekt passt in keine dieser Kategorien, etwa Handel, Kanzlei oder Gewerbehalle? <a href="{link('kontakt/', t)}">Fragen Sie trotzdem an.</a></p></div></section>
+{cta(t)}'''
+    return seite('/branchen/', t, 'Branchen: Büro, Praxis, Gastronomie | Apollo FM',
+                 'Gebäudereinigung für Büros, Arztpraxen und Gastronomie in Duisburg und am Niederrhein, mit Reinigungsplan passend zu Ihrer Branche.',
+                 inhalt, aktiv='branchen/', crumbs=[('', 'Startseite'), ('branchen/', 'Branchen')])
+
+
+def branche(b):
+    t = 2
+    pfad = f'/branchen/{b["id"]}/'
+    mini = ''.join(f'<article class="mini"><h3>{h}</h3><p>{E(x)}</p></article>' for h, x in b['besonders'])
+    ablauf = ''.join(f'<li><strong>{h}:</strong> {E(x)}</li>' for h, x in ABLAUF_LEISTUNG)
+    verw = [x for x in LEISTUNGEN if x['id'] in b['leistungen']]
+    verw_html = ''.join(f'<li><a href="{link("leistungen/" + x["id"] + "/", t)}">{ico(x["icon"])}<span>{x["titel"]}</span></a></li>' for x in verw)
+    andere = ''.join(f'<li><a href="{link("branchen/" + x["id"] + "/", t)}">{ico(x["icon"])}<span>{x["kurztitel"]}</span></a></li>' for x in BRANCHEN_SEITEN if x['id'] != b['id'])
+    pic = f'<figure class="detail-pic">{bild(b["bild"], b["alt"], t, "(max-width: 900px) 100vw, 760px")}</figure>' if b['bild'] else ''
+    inhalt = page_head(t, [('', 'Startseite'), ('branchen/', 'Branchen'), ('', b['kurztitel'])], b['h1'], E(b['lead']))
+    inhalt += f'''<section class="band"><div class="wrap layout">
+  <div class="layout-main">
+    <div class="prose-lead">{''.join(f'<p>{E(x)}</p>' for x in b['text'])}</div>
+    {pic}
+    <h2>Das gehört zur {b['kurztitel']}</h2>
+    {checks(b['punkte'])}
+    <p><a class="btn btn-gold" href="#anfrage">{ico('doc')} {b['kurztitel']} anfragen</a></p>
+    <h2>Worauf wir achten</h2>
+    <div class="minis">{mini}</div>
+    <h2>Einsatzgebiet</h2>
+    <p>{b['kurztitel']} bieten wir in Duisburg, am gesamten Niederrhein, im westlichen Ruhrgebiet und in Düsseldorf an, zum Beispiel in:</p>
+    <ul class="orte">{''.join(f'<li>{o}</li>' for o in ORTE)}</ul>
+    <h2>Ablauf</h2>
+    <ol class="ablauf">{ablauf}</ol>
+    <div class="card" id="anfrage">
+      <h2>Angebot für Ihre {b['kurztitel']}</h2>
+      <p class="muted">Ein paar Angaben genügen. Danach schlagen wir Ihnen einen Termin für die Besichtigung vor.</p>
+      {formular('f', t, vorwahl='Unterhaltsreinigung')}
+    </div>
+  </div>
+  <aside class="sidebar" aria-label="Kontakt und weitere Seiten">
+    <div class="aside-card"><h2>{b['kurztitel']} anfragen</h2><p>Kostenlose Besichtigung, Festpreisangebot, fester Ansprechpartner.</p>
+      <ul class="c-list"><li><a href="tel:{TEL_LINK}">{ico('phone')}<span>{TEL}</span></a></li><li><a href="mailto:{EMAIL}">{ico('mail')}<span>{EMAIL}</span></a></li></ul></div>
+    <div class="aside-box"><h2>Passende Leistungen</h2><ul class="side-links">{verw_html}</ul></div>
+    <div class="aside-box"><h2>Weitere Branchen</h2><ul class="side-links">{andere}</ul></div>
+  </aside>
+</div></section>
+<section class="band band-alt" aria-labelledby="faq-h"><div class="wrap">
+  <div class="head"><p class="kicker">FAQ</p><h2 id="faq-h">Häufige Fragen zur {b['kurztitel']}</h2></div>
+  {faq_html(b['faq'])}
+</div></section>
+{cta(t)}'''
+    return seite(pfad, t, b['seo_titel'], b['beschreibung'], inhalt, aktiv='branchen/', og=b['bild'] or 'hero',
+                 crumbs=[('', 'Startseite'), ('branchen/', 'Branchen'), (pfad[1:], b['kurztitel'])],
+                 ld_extra=[ld_service(b['kurztitel'], b['lead'], pfad), ld_faq(b['faq'])])
+
+
+def niederrhein():
+    t = 2
+    n = NIEDERRHEIN
+    pfad = '/einsatzgebiet/niederrhein/'
+    kreise = ''.join(f'<div class="mini"><h3>{k}</h3><ul class="orte orte-tight">{"".join(f"<li>{o}</li>" for o in orte)}</ul></div>' for k, orte in n['kreise'])
+    leist = ''.join(f'<li><a href="{link("leistungen/" + x["id"] + "/", t)}">{x["titel"]} am Niederrhein</a></li>' for x in LEISTUNGEN)
+    br = ''.join(f'<li><a href="{link("branchen/" + b["id"] + "/", t)}">{b["kurztitel"]} am Niederrhein</a></li>' for b in BRANCHEN_SEITEN)
+    inhalt = page_head(t, [('', 'Startseite'), ('', 'Einsatzgebiet Niederrhein')], n['h1'], E(n['lead']))
+    inhalt += f'''<section class="band"><div class="wrap layout">
+  <div class="layout-main">
+    <div class="prose-lead">{''.join(f'<p>{E(x)}</p>' for x in n['text'])}</div>
+    <h2>Städte und Gemeinden am Niederrhein</h2>
+    <p>Wir betreuen Gewerbeobjekte unter anderem in diesen Orten:</p>
+    <div class="minis minis-3">{kreise}</div>
+    <h2>Branchen am Niederrhein</h2>
+    <ul class="dots">{br}</ul>
+    <h2>Unsere Leistungen am Niederrhein</h2>
+    <ul class="dots dots-2">{leist}</ul>
+    <h2>Warum {MARKE}</h2>
+    {checks(['Kostenlose Besichtigung vor Ort, auch am Niederrhein', 'Leistungsverzeichnis und feste Monatspauschale, Anfahrt inklusive', 'Fester Ansprechpartner und festes Team', 'Regelmäßige Kontrolle vor Ort'])}
+  </div>
+  <aside class="sidebar" aria-label="Kontakt">
+    <div class="aside-card"><h2>Anfrage vom Niederrhein</h2><p>Kostenlose Besichtigung, Festpreisangebot, fester Ansprechpartner.</p>
+      <ul class="c-list"><li><a href="tel:{TEL_LINK}">{ico('phone')}<span>{TEL}</span></a></li><li><a href="mailto:{EMAIL}">{ico('mail')}<span>{EMAIL}</span></a></li></ul>
+      <a class="btn btn-gold btn-block" href="{link('kontakt/', t)}">Angebot anfragen</a></div>
+    <div class="aside-box"><h2>Unser Sitz</h2><address>{E(ANZEIGENAME)}<br>{STRASSE}<br>{PLZ} {ORT}</address>
+      <a class="link-arrow" href="{link('standorte/duisburg/', t)}">Standort Duisburg {ico('arrow')}</a></div>
+  </aside>
+</div></section>
+<section class="band band-alt" aria-labelledby="faq-h"><div class="wrap">
+  <div class="head"><p class="kicker">FAQ</p><h2 id="faq-h">Häufige Fragen zum Einsatzgebiet Niederrhein</h2></div>
+  {faq_html(n['faq'])}
+</div></section>
+{cta(t)}'''
+    return seite(pfad, t, n['seo_titel'], n['beschreibung'], inhalt, aktiv='einsatzgebiet/niederrhein/',
+                 crumbs=[('', 'Startseite'), (pfad[1:], 'Einsatzgebiet Niederrhein')], ld_extra=[ld_faq(n['faq'])])
 
 
 def kontaktseite():
@@ -559,7 +718,7 @@ def kontaktseite():
 <section class="band band-alt"><div class="wrap contact"><div class="card"><h2 class="sr-only">Anfrageformular</h2>{formular('k', t)}</div>{kontakt_aside(t)}</div></section>'''
     return seite('/kontakt/', t, f'Kontakt und Anfrage | {MARKE}',
                  f'Kostenlose Besichtigung und Festpreisangebot für die Gebäudereinigung {GEBIET}. Telefon {TEL}, E-Mail {EMAIL}.',
-                 inhalt, aktiv='kontakt/')
+                 inhalt, aktiv='kontakt/', crumbs=[('', 'Startseite'), ('kontakt/', 'Kontakt')])
 
 
 def ph(key, label):
@@ -635,7 +794,7 @@ def seite_404():
         s = s.replace('href="assets/', 'href="/assets/').replace('src="assets/', 'src="/assets/') \
              .replace('href="site.webmanifest"', 'href="/site.webmanifest"').replace('href="./"', 'href="/"') \
              .replace('href="kontakt/', 'href="/kontakt/').replace('href="leistungen/', 'href="/leistungen/') \
-             .replace('href="impressum/', 'href="/impressum/').replace('href="ueber-uns/', 'href="/ueber-uns/').replace('href="standorte/', 'href="/standorte/').replace('href="datenschutz/', 'href="/datenschutz/') \
+             .replace('href="impressum/', 'href="/impressum/').replace('href="ueber-uns/', 'href="/ueber-uns/').replace('href="standorte/', 'href="/standorte/').replace('href="branchen/', 'href="/branchen/').replace('href="einsatzgebiet/', 'href="/einsatzgebiet/').replace('href="datenschutz/', 'href="/datenschutz/') \
              .replace('href="./#', 'href="/#')
     return s
 
@@ -676,6 +835,10 @@ if __name__ == '__main__':
         schreibe(f'leistungen/{l["id"]}/index.html', leistung_einzeln(l))
     schreibe('ueber-uns/index.html', ueber_uns())
     schreibe('standorte/duisburg/index.html', standort_duisburg())
+    schreibe('branchen/index.html', branchen_index())
+    for b in BRANCHEN_SEITEN:
+        schreibe(f'branchen/{b["id"]}/index.html', branche(b))
+    schreibe('einsatzgebiet/niederrhein/index.html', niederrhein())
     schreibe('kontakt/index.html', kontaktseite())
     schreibe('impressum/index.html', impressum())
     schreibe('datenschutz/index.html', datenschutz())
@@ -689,7 +852,7 @@ if __name__ == '__main__':
     else:
         schreibe('robots.txt', f'User-agent: *\nAllow: /\nSitemap: {URL}/sitemap.xml\n')
         schreibe('sitemap.xml', '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
-                 ''.join(f'  <url><loc>{URL}{u}</loc></url>\n' for u in ['/', '/leistungen/'] + [f'/leistungen/{l["id"]}/' for l in LEISTUNGEN] + ['/ueber-uns/', '/standorte/duisburg/', '/kontakt/']) + '</urlset>\n')
+                 ''.join(f'  <url><loc>{URL}{u}</loc><lastmod>{date.today().isoformat()}</lastmod></url>\n' for u in ['/', '/leistungen/'] + [f'/leistungen/{l["id"]}/' for l in LEISTUNGEN] + ['/branchen/'] + [f'/branchen/{b["id"]}/' for b in BRANCHEN_SEITEN] + ['/standorte/duisburg/', '/einsatzgebiet/niederrhein/', '/ueber-uns/', '/kontakt/']) + '</urlset>\n')
     if not VORSCHAU:
         schreibe('CNAME', DOMAIN + '\n')
         schreibe('.nojekyll', '')
