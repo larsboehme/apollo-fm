@@ -20,7 +20,7 @@ PLZ = '47137'
 ORT = 'Duisburg'
 GEBIET = 'am Niederrhein, im Ruhrgebiet und in Düsseldorf'   # wird als „… reinigt Büros {GEBIET}“ verwendet
 GEBIET_KURZ = 'Niederrhein · Ruhrgebiet · Düsseldorf'
-ORTE = ['Duisburg', 'Moers', 'Wesel', 'Kevelaer', 'Geldern', 'Kleve', 'Krefeld', 'Kamp-Lintfort', 'Dinslaken', 'Düsseldorf', 'Essen', 'Oberhausen', 'Mülheim an der Ruhr', 'Emmerich']
+ORTE = ['Duisburg', 'Moers', 'Wesel', 'Dinslaken', 'Kamp-Lintfort', 'Rheinberg', 'Xanten', 'Kleve', 'Kevelaer', 'Geldern', 'Goch', 'Emmerich am Rhein', 'Krefeld', 'Viersen', 'Neuss', 'Düsseldorf', 'Ratingen', 'Oberhausen', 'Mülheim an der Ruhr', 'Essen', 'Bottrop', 'Gelsenkirchen']
 MINDEST = '1.000 €'
 FORM_ENDPOINT = 'https://formsubmit.co/ajax/' + EMAIL   # Versandweg im Live-Betrieb
 
@@ -123,7 +123,7 @@ FAQ = [
     ('Ab welchem Auftragsvolumen arbeiten Sie?',
      f'Für die laufende gewerbliche Unterhaltsreinigung nehmen wir Aufträge ab {MINDEST} netto im Monat an. So können wir jedem Objekt die Betreuung und Kontrolle geben, die es braucht. Ergänzende Leistungen wie Glasreinigung oder Winterdienst bieten wir vor allem zusätzlich zur Unterhaltsreinigung an.'),
     ('In welchem Gebiet sind Sie tätig?',
-     f'Unser Sitz ist in Duisburg. Wir betreuen Objekte am gesamten Niederrhein, im westlichen Ruhrgebiet und in Düsseldorf, zum Beispiel in {", ".join(ORTE[:-1])} und {ORTE[-1]}.'),
+     f'Unser Sitz ist in Duisburg. Wir betreuen Objekte am gesamten Niederrhein, im westlichen Ruhrgebiet und in Düsseldorf, zum Beispiel in {", ".join(ORTE[:-1])} und {ORTE[-1]}. Eine vollständige Übersicht finden Sie auf den Seiten Standort Duisburg und Einsatzgebiet Niederrhein.'),
     ('Was kostet die Reinigung?',
      'Das hängt von Fläche, Ausstattung, Rhythmus und Leistungsumfang ab. Nach der kostenlosen Besichtigung bekommen Sie ein Leistungsverzeichnis mit fester Monatspauschale, damit Sie genau wissen, was Sie bezahlen.'),
     ('Wann wird gereinigt?',

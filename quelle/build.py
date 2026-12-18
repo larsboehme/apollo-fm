@@ -148,7 +148,7 @@ def ld_json():
 
 
 AREA = ([{'@type': 'AdministrativeArea', 'name': n} for n in ('Niederrhein', 'Ruhrgebiet', 'Düsseldorf')] +
-        [{'@type': 'City', 'name': o} for o in ORTE])
+        [{'@type': 'City', 'name': o} for o in dict.fromkeys(ORTE + [o for _, os_ in NIEDERRHEIN['kreise'] + DUISBURG['umland'] for o in os_])])
 
 
 def ld_tags(objs):
@@ -582,11 +582,11 @@ def standort_duisburg():
     <p>In Duisburg bieten wir das komplette Leistungsspektrum an, als Einzelleistung oder im Paket:</p>
     <ul class="dots dots-2">{leist}</ul>
     <h2>Einsatzgebiet in Duisburg</h2>
-    <p>Wir sind in allen Duisburger Stadtbezirken im Einsatz, unter anderem:</p>
-    <ul class="dots">{''.join(f'<li>{E(x)}</li>' for x in d['bezirke'])}</ul>
+    <p>Wir sind in allen sieben Duisburger Stadtbezirken und ihren Stadtteilen im Einsatz:</p>
+    <div class="minis minis-3">{''.join(f'<div class="mini"><h3>{E(k)}</h3><ul class="orte orte-tight">{"".join(f"<li>{E(o)}</li>" for o in teile)}</ul></div>' for k, teile in d['bezirke'])}</div>
     <h2>Über Duisburg hinaus</h2>
-    <p>Über die Stadtgrenze hinaus betreuen wir Objekte am Niederrhein, im westlichen Ruhrgebiet und in Düsseldorf, etwa in:</p>
-    <ul class="orte">{''.join(f'<li>{o}</li>' for o in d['umland'])}</ul>
+    <p>Über die Stadtgrenze hinaus betreuen wir Objekte im westlichen Ruhrgebiet, in Düsseldorf und am gesamten Niederrhein:</p>
+    <div class="minis minis-3">{''.join(f'<div class="mini"><h3>{E(k)}</h3><ul class="orte orte-tight">{"".join(f"<li>{E(o)}</li>" for o in orte)}</ul></div>' for k, orte in d['umland'])}</div>
     <p><a class="link-arrow" href="{link('einsatzgebiet/niederrhein/', t)}">Gebäudereinigung am Niederrhein {ico('arrow')}</a></p>
     <h2>Warum {MARKE} in Duisburg</h2>
     {checks(d['warum'])}
