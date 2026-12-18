@@ -151,8 +151,8 @@ PAKETE = [
 
 # ---------- Über uns ----------
 UEBER_UNS = dict(
-    lead='Apollo Facility Management ist ein Dienstleister für Gebäudereinigung und Objektbetreuung mit Sitz in Duisburg, spezialisiert auf Büros, Gastronomie und Arztpraxen.',
-    wer=['Wir reinigen und betreuen Gewerbeobjekte am Niederrhein, im Ruhrgebiet und in Düsseldorf. Im Mittelpunkt steht die laufende Unterhaltsreinigung, ergänzt um Glasreinigung, Haustechnik, Außenanlagen, Winterdienst und Sonderreinigungen.',
+    lead='Apollo Facility Management ist ein Dienstleister für Facility Management und Gebäudereinigung mit Sitz in Duisburg.',
+    wer=['Wir reinigen und betreuen Gewerbeimmobilien am Niederrhein, im Ruhrgebiet und in Düsseldorf. Besonders zu Hause sind wir in Büros, Gastronomie und Arztpraxen. Im Mittelpunkt steht die laufende Unterhaltsreinigung, ergänzt um Glasreinigung, Haustechnik, Außenanlagen, Winterdienst und Sonderreinigungen.',
          'Hinter Apollo steht Erfahrung aus der Immobilienverwaltung und aus dem eigenen Reinigungsbetrieb. Wir kennen also beide Seiten: was Auftraggeber erwarten und was es braucht, damit ein Team diese Erwartungen jede Woche erfüllt.'],
     werte=[('Verlässlichkeit', 'Was vereinbart ist, wird erledigt, zum vereinbarten Zeitpunkt und ohne Nachfragen.'),
            ('Sorgfalt', 'Wir arbeiten nach schriftlichen Plänen und prüfen die Ergebnisse selbst vor Ort.'),
@@ -250,7 +250,7 @@ NIEDERRHEIN = dict(
     seo_titel='Gebäudereinigung Niederrhein | Apollo FM',
     beschreibung='Gebäudereinigung am Niederrhein: Büro-, Praxis- und Gastronomiereinigung in Moers, Wesel, Kevelaer, Geldern, Kleve und Krefeld. Mit festem Monatspreis.',
     h1='Gebäudereinigung am Niederrhein',
-    lead='Von Duisburg aus betreuen wir Büros, Arztpraxen und Gastronomiebetriebe am gesamten Niederrhein: in den Kreisen Wesel, Kleve und Viersen, in Krefeld und im Rhein-Kreis Neuss.',
+    lead='Von Duisburg aus betreuen wir Gewerbeimmobilien am gesamten Niederrhein: in den Kreisen Wesel, Kleve und Viersen, in Krefeld und im Rhein-Kreis Neuss.',
     text=['Der Niederrhein ist für uns kein Randgebiet, sondern Kernregion. Viele unserer Einsätze führen uns in die Städte und Gemeinden zwischen Rhein und niederländischer Grenze, in Gewerbegebiete, Ärztehäuser, Innenstädte und Ortskerne.',
           'Für Sie heißt das: dieselben Leistungen, dieselben Standards und derselbe feste Ansprechpartner wie in Duisburg. Nach der kostenlosen Besichtigung erhalten Sie ein Leistungsverzeichnis mit fester Monatspauschale, und ein eingearbeitetes Team übernimmt Ihr Objekt.'],
     kreise=[('Kreis Wesel', ['Alpen', 'Dinslaken', 'Hamminkeln', 'Hünxe', 'Kamp-Lintfort', 'Moers', 'Neukirchen-Vluyn', 'Rheinberg', 'Schermbeck', 'Sonsbeck', 'Voerde', 'Wesel', 'Xanten']),

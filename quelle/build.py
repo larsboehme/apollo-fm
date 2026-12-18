@@ -245,7 +245,7 @@ def seite(pfad, tiefe, titel, beschreibung, inhalt, aktiv='', index=True, ld=Fal
     <div class="foot-grid">
       <div class="foot-brand">
         <img src="{pre}assets/img/logo-wortmarke-weiss.svg" alt="{MARKE}" width="376" height="80" loading="lazy">
-        <p>Gebäudereinigung und Facility Management für Büro, Gastronomie und Praxen {GEBIET}.</p>
+        <p>Facility Management und Gebäudereinigung für Gewerbeimmobilien {GEBIET}.</p>
       </div>
       <div><h2>Leistungen</h2><ul>{leist}</ul></div>
       <div><h2>Kontakt</h2><address>{E(ANZEIGENAME)}<br>{STRASSE}<br>{PLZ} {ORT}<br><a href="tel:{TEL_LINK}">{TEL}</a><br><a href="mailto:{EMAIL}">{EMAIL}</a></address></div>
@@ -378,9 +378,9 @@ def startseite():
   {bild('hero', '', t, '100vw', cls='hero-bg', eager=True)}
   <div class="wrap hero-in">
     <div>
-      <p class="kicker">Gebäudereinigung für Gewerbe in Duisburg und am Niederrhein</p>
-      <h1 id="hero-h">Professionelle Gebäudereinigung für Büro, Gastronomie und Praxis</h1>
-      <p class="lead">{MARKE} reinigt und betreut Büros, Gastronomiebetriebe und Arztpraxen {GEBIET}. Mit Leistungsverzeichnis, fester Monatspauschale und einem Ansprechpartner, der Ihr Objekt kennt.</p>
+      <p class="kicker">Facility Management in Duisburg und am Niederrhein</p>
+      <h1 id="hero-h">Facility Management für Ihre Gewerbeimmobilie</h1>
+      <p class="lead">Reinigung, Haustechnik, Glas, Außenanlagen und Winterdienst aus einer Hand, {GEBIET}. Mit Leistungsverzeichnis, fester Monatspauschale und einem Ansprechpartner, der Ihr Objekt kennt.</p>
       <div class="hero-actions">
         <a class="btn btn-gold" href="{link('kontakt/', t)}">{ico('doc')} Kostenlose Besichtigung anfragen</a>
         <a class="btn btn-ghost" href="{link('leistungen/', t)}">Alle Leistungen {ico('arrow')}</a>
@@ -421,7 +421,7 @@ def startseite():
 
 <section class="band band-navy" id="branchen" aria-labelledby="branchen-h">
   <div class="wrap">
-    <div class="head"><p class="kicker">Für wen wir arbeiten</p><h2 id="branchen-h">Lösungen für Büros, Gastronomie, Arztpraxen und Verwaltungen</h2></div>
+    <div class="head"><p class="kicker">Unsere Schwerpunkte</p><h2 id="branchen-h">Besonders zu Hause in Büros, Gastronomie und Arztpraxen</h2><p>Für diese Objekte haben wir eigene Reinigungspläne und Abläufe entwickelt. Für Verwaltungen und Bauträger übernehmen wir Treppenhaus, Außenanlagen und Bauendreinigung.</p></div>
     <div class="sectors sectors-4">{ziel}</div>
   </div>
 </section>
@@ -448,8 +448,8 @@ def startseite():
   </div>
 </section>
 {cta(t)}'''
-    return seite('/', 0, 'Gebäudereinigung Duisburg & Niederrhein | Apollo FM',
-                 'Gebäudereinigung für Büros, Arztpraxen und Gastronomie in Duisburg, am Niederrhein und in Düsseldorf. Fester Monatspreis und fester Ansprechpartner.',
+    return seite('/', 0, 'Facility Management & Gebäudereinigung Duisburg | Apollo FM',
+                 'Facility Management und Gebäudereinigung für Gewerbeimmobilien in Duisburg, am Niederrhein und in Düsseldorf: Reinigung, Haustechnik, Außenanlagen, Winterdienst.',
                  inhalt, aktiv='', ld=True)
 
 
