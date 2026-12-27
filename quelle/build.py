@@ -50,6 +50,8 @@ I = {
     'utensils': '<path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/>',
     'stethoscope': '<path d="M11 2v2"/><path d="M5 2v2"/><path d="M5 3H4a2 2 0 0 0-2 2v4a6 6 0 0 0 12 0V5a2 2 0 0 0-2-2h-1"/><path d="M8 15a6 6 0 0 0 12 0v-3"/><circle cx="20" cy="10" r="2"/>',
     'chev': '<path d="m6 9 6 6 6-6"/>',
+    'pause': '<rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/>',
+    'play': '<path d="M7 4v16l13-8z"/>',
     'map': '<path d="M14.106 5.553a2 2 0 0 0 1.788 0l3.659-1.83A1 1 0 0 1 21 4.619v12.764a1 1 0 0 1-.553.894l-4.553 2.277a2 2 0 0 1-1.788 0l-4.212-2.106a2 2 0 0 0-1.788 0l-3.659 1.83A1 1 0 0 1 3 19.381V6.618a1 1 0 0 1 .553-.894l4.553-2.277a2 2 0 0 1 1.788 0z"/><path d="M15 5.764v15"/><path d="M9 3.236v15"/>',
 }
 
@@ -374,8 +376,15 @@ def startseite():
                        for n, (i, h, x) in enumerate(SCHRITTE, 1))
     ziel_links = [f'branchen/{b["id"]}/' for b in BRANCHEN_SEITEN] + ['leistungen/bauendreinigung/']
     ziel = ''.join(f'<article class="sector"><span class="sector-ico">{ico(i)}</span><h3><a class="sector-link" href="{link(ziel_links[n], t)}">{h}</a></h3><p>{E(x)}</p><span class="sector-more">Mehr erfahren {ico("arrow")}</span></article>' for n, (i, h, x) in enumerate(ZIELGRUPPEN))
+    if HERO_VIDEO:
+        hero_medien = (f'<video class="hero-bg hero-video" autoplay muted loop playsinline preload="metadata" poster="assets/img/hero.jpg" aria-hidden="true" tabindex="-1">'
+                       f'<source src="assets/video/{HERO_VIDEO_DATEI}" type="video/mp4"></video>'
+                       f'<button class="video-toggle" type="button" aria-label="Video anhalten" data-video-toggle>{ico("pause", "ico i-pause")}{ico("play", "ico i-play")}</button>'
+                       + ('<span class="video-label">Platzhalter-Video</span>' if ENTWURF else ''))
+    else:
+        hero_medien = bild('hero', '', t, '100vw', cls='hero-bg', eager=True)
     inhalt = f'''<section class="hero hero-bild" aria-labelledby="hero-h">
-  {bild('hero', '', t, '100vw', cls='hero-bg', eager=True)}
+  {hero_medien}
   <div class="wrap hero-in">
     <div>
       <p class="kicker">Facility Management in Duisburg und am Niederrhein</p>
@@ -830,6 +839,9 @@ if __name__ == '__main__':
     for f in ['favicon-32.png', 'apple-touch-icon.png', 'logo-192.png', 'logo-512.png']:
         shutil.copy(os.path.join(HIER, 'assets', f), os.path.join(OUT, 'assets', f))
     shutil.copy(os.path.join(HIER, 'assets', 'fonts', 'dmsans-var.woff2'), os.path.join(OUT, 'assets', 'fonts'))
+    if HERO_VIDEO:
+        os.makedirs(os.path.join(OUT, 'assets', 'video'), exist_ok=True)
+        shutil.copy(os.path.join(HIER, 'assets', 'video', HERO_VIDEO_DATEI), os.path.join(OUT, 'assets', 'video'))
     schreibe('assets/style.css', css)
     schreibe('assets/site.js', js)
     og_bild()

@@ -54,6 +54,19 @@
     window.matchMedia('(min-width: 1301px)').addEventListener('change', function (m) { if (m.matches) setOpen(false, false); });
   }
 
+  /* ---------- Hero-Video: Pause-Schalter, bei reduzierter Bewegung angehalten ---------- */
+  var video = document.querySelector('.hero-video');
+  var vbtn = document.querySelector('[data-video-toggle]');
+  if (video && vbtn) {
+    var setPaused = function (p) {
+      if (p) { video.pause(); } else { var pr = video.play(); if (pr && pr.catch) pr.catch(function () {}); }
+      vbtn.setAttribute('aria-pressed', String(p));
+      vbtn.setAttribute('aria-label', p ? 'Video abspielen' : 'Video anhalten');
+    };
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) setPaused(true);
+    vbtn.addEventListener('click', function () { setPaused(!video.paused ? true : false); });
+  }
+
   /* ---------- Kontaktformular ---------- */
   var MELDUNGEN = {
     valueMissing: 'Bitte füllen Sie dieses Feld aus.',

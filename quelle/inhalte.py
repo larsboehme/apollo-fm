@@ -9,6 +9,10 @@ ENTWURF = False -> nur möglich, wenn alle Felder in RECHTLICHES ausgefüllt sin
 
 ENTWURF = True
 
+# Hero der Startseite mit Video statt Foto. False = zurück zum Foto (Stand vor dem Video-Test).
+HERO_VIDEO = True
+HERO_VIDEO_DATEI = 'hero-platzhalter.mp4'   # Platzhalter: langsame Kamerafahrt über das Duisburg-Foto
+
 MARKE = 'Apollo Facility Management'
 DOMAIN = 'apollo-fm.de'
 URL = 'https://apollo-fm.de'
@@ -28,7 +32,7 @@ FORM_ENDPOINT = 'https://formsubmit.co/ajax/' + EMAIL   # Versandweg im Live-Bet
 RECHTLICHES = {
     'firma': 'Apollo Facility Management GmbH',  # im Handelsregister eingetragen (Dez. 2026)
     'vertreten_durch': 'Lars Böhme (Geschäftsführer)',
-    'registergericht': None,     # z. B. "Amtsgericht Duisburg"
+    'registergericht': 'Amtsgericht Kleve',     # z. B. "Amtsgericht Duisburg"
     'registernummer': None,      # HRB ...
     'ust_id': None,              # USt-IdNr. nach Erteilung
     'verantwortlich': 'Lars Böhme',  # Verantwortlich i. S. d. § 18 Abs. 2 MStV
