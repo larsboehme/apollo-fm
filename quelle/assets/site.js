@@ -54,17 +54,14 @@
     window.matchMedia('(min-width: 1301px)').addEventListener('change', function (m) { if (m.matches) setOpen(false, false); });
   }
 
-  /* ---------- Hero-Video: Pause-Schalter, bei reduzierter Bewegung angehalten ---------- */
-  var video = document.querySelector('.hero-video');
-  var vbtn = document.querySelector('[data-video-toggle]');
-  if (video && vbtn) {
-    var setPaused = function (p) {
-      if (p) { video.pause(); } else { var pr = video.play(); if (pr && pr.catch) pr.catch(function () {}); }
-      vbtn.setAttribute('aria-pressed', String(p));
-      vbtn.setAttribute('aria-label', p ? 'Video abspielen' : 'Video anhalten');
-    };
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) setPaused(true);
-    vbtn.addEventListener('click', function () { setPaused(!video.paused ? true : false); });
+  /* ---------- Hero-Video: großer Play-Knopf, danach native Steuerung ---------- */
+  var player = document.querySelector('.hero-player');
+  var playBtn = document.querySelector('[data-video-play]');
+  if (player && playBtn) {
+    player.controls = false;
+    var zeigen = function () { playBtn.hidden = true; player.controls = true; };
+    playBtn.addEventListener('click', function () { zeigen(); var pr = player.play(); if (pr && pr.catch) pr.catch(function () {}); player.focus(); });
+    player.addEventListener('play', zeigen);
   }
 
   /* ---------- Kontaktformular ---------- */

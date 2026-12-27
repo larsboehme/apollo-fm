@@ -376,13 +376,18 @@ def startseite():
                        for n, (i, h, x) in enumerate(SCHRITTE, 1))
     ziel_links = [f'branchen/{b["id"]}/' for b in BRANCHEN_SEITEN] + ['leistungen/bauendreinigung/']
     ziel = ''.join(f'<article class="sector"><span class="sector-ico">{ico(i)}</span><h3><a class="sector-link" href="{link(ziel_links[n], t)}">{h}</a></h3><p>{E(x)}</p><span class="sector-more">Mehr erfahren {ico("arrow")}</span></article>' for n, (i, h, x) in enumerate(ZIELGRUPPEN))
+    hero_medien = bild('hero', '', t, '100vw', cls='hero-bg', eager=True)
     if HERO_VIDEO:
-        hero_medien = (f'<video class="hero-bg hero-video" autoplay muted loop playsinline preload="metadata" poster="assets/img/hero.jpg" aria-hidden="true" tabindex="-1">'
-                       f'<source src="assets/video/{HERO_VIDEO_DATEI}" type="video/mp4"></video>'
-                       f'<button class="video-toggle" type="button" aria-label="Video anhalten" data-video-toggle>{ico("pause", "ico i-pause")}{ico("play", "ico i-play")}</button>'
-                       + ('<span class="video-label">Platzhalter-Video</span>' if ENTWURF else ''))
+        hero_rechts = (f'<figure class="hero-video-box">'
+                       f'<div class="video-frame"><video class="hero-player" controls playsinline preload="metadata" poster="assets/img/hero.jpg">'
+                       f'<source src="assets/video/{HERO_VIDEO_DATEI}" type="video/mp4">Ihr Browser kann dieses Video nicht abspielen.</video>'
+                       f'<button class="video-play" type="button" aria-label="Video abspielen" data-video-play>{ico("play")}</button>'
+                       + ('<span class="video-label">Platzhalter-Video</span>' if ENTWURF else '') +
+                       f'</div><figcaption>{MARKE} im Kurzporträt</figcaption></figure>')
+        hero_tel = f'<a class="btn btn-ghost" href="tel:{TEL_LINK}">{ico("phone")} {TEL}</a>'
     else:
-        hero_medien = bild('hero', '', t, '100vw', cls='hero-bg', eager=True)
+        hero_rechts = kontakt_karte(t)
+        hero_tel = ''
     inhalt = f'''<section class="hero hero-bild" aria-labelledby="hero-h">
   {hero_medien}
   <div class="wrap hero-in">
@@ -392,11 +397,11 @@ def startseite():
       <p class="lead">Reinigung, Haustechnik, Glas, Außenanlagen und Winterdienst aus einer Hand, {GEBIET}. Mit Leistungsverzeichnis, fester Monatspauschale und einem Ansprechpartner, der Ihr Objekt kennt.</p>
       <div class="hero-actions">
         <a class="btn btn-gold" href="{link('kontakt/', t)}">{ico('doc')} Kostenlose Besichtigung anfragen</a>
-        <a class="btn btn-ghost" href="{link('leistungen/', t)}">Alle Leistungen {ico('arrow')}</a>
+        {hero_tel or f'<a class="btn btn-ghost" href="{link("leistungen/", t)}">Alle Leistungen {ico("arrow")}</a>'}
       </div>
       <p class="hero-note">{ico('check')}<span>Laufende Unterhaltsreinigung für Gewerbe ab {MINDEST} netto im Monat.</span></p>
     </div>
-    {kontakt_karte(t)}
+    {hero_rechts}
   </div>
 </section>
 <div class="facts"><div class="wrap"><ul>

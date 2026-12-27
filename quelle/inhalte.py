@@ -9,7 +9,7 @@ ENTWURF = False -> nur möglich, wenn alle Felder in RECHTLICHES ausgefüllt sin
 
 ENTWURF = True
 
-# Hero der Startseite mit Video statt Foto. False = zurück zum Foto (Stand vor dem Video-Test).
+# Hero der Startseite mit Video-Player rechts statt Kontaktkarte. False = zurück zum Stand vor dem Video-Test.
 HERO_VIDEO = True
 HERO_VIDEO_DATEI = 'hero-platzhalter.mp4'   # Platzhalter: langsame Kamerafahrt über das Duisburg-Foto
 

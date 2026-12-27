@@ -501,13 +501,15 @@ figure.detail-pic { margin: 28px 0 8px; }
 @media (max-width: 520px) { .foot-grid { grid-template-columns: 1fr; } }
 .nav .btn, .nav-tel { white-space: nowrap; }
 
-/* Hero-Video (Schalter HERO_VIDEO in inhalte.py) */
-.hero-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.video-toggle { position: absolute; z-index: 3; right: clamp(16px, 3vw, 32px); bottom: 20px; display: inline-grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, .45); background: rgba(10, 20, 38, .55); color: #fff; cursor: pointer; }
-.video-toggle:hover { background: rgba(10, 20, 38, .8); }
-.video-toggle .i-play { display: none; }
-.video-toggle[aria-pressed="true"] .i-play { display: block; }
-.video-toggle[aria-pressed="true"] .i-pause { display: none; }
-.video-toggle .ico { width: 18px; height: 18px; }
-.video-label { position: absolute; z-index: 3; left: clamp(16px, 3vw, 32px); bottom: 24px; padding: 4px 10px; border-radius: 999px; background: rgba(255, 255, 255, .14); color: #fff; font-size: .8rem; font-weight: 600; }
-@media (max-width: 900px) { .video-label { display: none; } }
+/* Hero-Video als Player rechts (Schalter HERO_VIDEO in inhalte.py) */
+.hero-video-box { margin: 0; }
+.video-frame { position: relative; border-radius: var(--radius-lg); overflow: hidden; background: #000; box-shadow: 0 30px 60px rgba(0, 0, 0, .4); aspect-ratio: 16 / 9; }
+.hero-player { display: block; width: 100%; height: 100%; object-fit: cover; }
+.video-play { position: absolute; inset: 0; margin: auto; display: grid; place-items: center; width: 76px; height: 76px; border-radius: 50%; border: 0; background: rgba(255, 255, 255, .95); color: var(--navy-800); cursor: pointer; box-shadow: 0 10px 30px rgba(0, 0, 0, .35); transition: transform .15s; }
+.video-play:hover { transform: scale(1.06); }
+.video-play .ico { width: 30px; height: 30px; margin-left: 4px; fill: currentColor; }
+.video-play[hidden] { display: none; }
+.video-label { position: absolute; left: 14px; top: 14px; padding: 4px 10px; border-radius: 999px; background: rgba(10, 20, 38, .7); color: #fff; font-size: .8rem; font-weight: 600; pointer-events: none; }
+.hero-video-box figcaption { margin-top: 12px; color: #C9D4E6; font-size: .95rem; }
+.hero-bild .hero-in:has(.hero-video-box) { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+@media (max-width: 900px) { .hero-bild .hero-in:has(.hero-video-box) { grid-template-columns: 1fr; } }
