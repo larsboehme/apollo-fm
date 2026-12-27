@@ -383,7 +383,7 @@ def startseite():
                        f'<source src="assets/video/{HERO_VIDEO_DATEI}" type="video/mp4">Ihr Browser kann dieses Video nicht abspielen.</video>'
                        f'<button class="video-play" type="button" aria-label="Video abspielen" data-video-play>{ico("play")}</button>'
                        + ('<span class="video-label">Platzhalter-Video</span>' if ENTWURF else '') +
-                       f'</div><figcaption>{MARKE} im Kurzporträt</figcaption></figure>')
+                       f'</div><figcaption><strong>Lars Böhme</strong><span>Geschäftsführer der Apollo Facility Management GmbH</span></figcaption></figure>')
         hero_tel = f'<a class="btn btn-ghost" href="tel:{TEL_LINK}">{ico("phone")} {TEL}</a>'
     else:
         hero_rechts = kontakt_karte(t)

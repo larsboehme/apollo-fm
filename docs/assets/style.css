@@ -513,3 +513,4 @@ figure.detail-pic { margin: 28px 0 8px; }
 .hero-video-box figcaption { margin-top: 12px; color: #C9D4E6; font-size: .95rem; }
 .hero-bild .hero-in:has(.hero-video-box) { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
 @media (max-width: 900px) { .hero-bild .hero-in:has(.hero-video-box) { grid-template-columns: 1fr; } }
+.hero-video-box figcaption strong { display: block; color: #fff; font-size: 1.05rem; }
