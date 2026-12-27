@@ -727,19 +727,19 @@ def kontaktseite():
 
 def ph(key, label):
     v = RECHTLICHES[key]
-    return E(v) if v else f'<span class="ph">{label} – wird nach Eintragung ergänzt</span>'
+    return E(v) if v else f'<span class="ph">{label} – bitte aus dem Handelsregisterauszug ergänzen</span>'
 
 
 def impressum():
     t = 1
-    hinweis = ('<p class="notice notice-info">Entwurf: Die Gesellschaft ist gegründet und noch nicht eingetragen. Die markierten Angaben werden nach der Eintragung ergänzt und vor dem Livegang geprüft. Diese Seite darf so nicht veröffentlicht werden.</p>'
+    hinweis = ('<p class="notice notice-info">Entwurf: Die markierten Registerangaben werden aus dem Handelsregisterauszug übernommen und vor dem Livegang geprüft.</p>'
                if ENTWURF else '')
     inhalt = f'''<section class="page-head"><div class="wrap">
   <nav class="crumbs" aria-label="Brotkrumen"><ol><li><a href="{link('', t)}">Startseite</a></li><li aria-current="page">Impressum</li></ol></nav>
   <h1>Impressum</h1></div></section>
 <section class="band"><div class="wrap prose">{hinweis}
   <h2>Angaben gemäß § 5 DDG</h2>
-  <p>{ph('firma', 'Firma mit Rechtsform')}{'<br><span class="ph">Schreibweise mit Gesellschaftsvertrag abgleichen</span>' if ENTWURF else ''}<br>{STRASSE}<br>{PLZ} {ORT}<br>Deutschland</p>
+  <p>{ph('firma', 'Firma mit Rechtsform')}<br>{STRASSE}<br>{PLZ} {ORT}<br>Deutschland</p>
   <p>Vertreten durch: {ph('vertreten_durch', 'Geschäftsführung')}</p>
   <h2>Kontakt</h2>
   <p>Telefon: <a href="tel:{TEL_LINK}">{TEL}</a><br>E-Mail: <a href="mailto:{EMAIL}">{EMAIL}</a></p>

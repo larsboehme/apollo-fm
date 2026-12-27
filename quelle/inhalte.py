@@ -26,12 +26,12 @@ FORM_ENDPOINT = 'https://formsubmit.co/ajax/' + EMAIL   # Versandweg im Live-Bet
 
 # Erst nach notarieller Gründung bzw. Eintragung ausfüllen. None = noch offen.
 RECHTLICHES = {
-    'firma': 'Apollo Facility Management GmbH i. G.',  # Gesellschaftsvertrag notariell unterschrieben (06.12.2026); Schreibweise vor Livegang mit dem Vertrag abgleichen, nach Eintragung "i. G." streichen
-    'vertreten_durch': None,     # Geschäftsführer laut Gesellschaftsvertrag
+    'firma': 'Apollo Facility Management GmbH',  # im Handelsregister eingetragen (Dez. 2026)
+    'vertreten_durch': 'Lars Böhme (Geschäftsführer)',
     'registergericht': None,     # z. B. "Amtsgericht Duisburg"
     'registernummer': None,      # HRB ...
     'ust_id': None,              # USt-IdNr. nach Erteilung
-    'verantwortlich': None,      # Verantwortlich i. S. d. § 18 Abs. 2 MStV
+    'verantwortlich': 'Lars Böhme',  # Verantwortlich i. S. d. § 18 Abs. 2 MStV
     'mail_anbieter': None,       # Anbieter des Postfachs, z. B. "Google Workspace (Google Cloud EMEA Ltd.)"
 }
 
