@@ -43,7 +43,7 @@ cd quelle && python3 build.py && python3 pruefung.py   # pruefung.py braucht pla
 ## Kontaktformular – Versandweg
 
 - Prüfung im Browser (`assets/site.js`): Pflichtfelder, E-Mail-Format, Telefonformat, Einwilligung; Fehlermeldungen direkt am Feld, Fehlerübersicht, Fokus auf erstes fehlerhaftes Feld.
-- Versand im Live-Betrieb per `fetch` an ein eigenes **Google Apps Script** (Web-App im Google-Konto info@apollo-fm.de, Adresse in `FORM_ENDPOINT`). Es prüft die Angaben, trägt sie in eine Google-Tabelle ein und schickt eine E-Mail an `info@apollo-fm.de`, Antwortadresse ist der Kunde.
+- Versand im Live-Betrieb per `fetch` an ein eigenes **Google Apps Script** (Web-App im Google-Konto info@apollo-fm.de, Adresse in `FORM_ENDPOINT`). Es prüft die Angaben, trägt sie in eine Google-Tabelle ein und schickt eine E-Mail an `info@apollo-fm.de` mit einem Knopf zum Antworten an den Kunden (Absender ist noreply@, „Antworten“ geht nicht an den Kunden).
   - Der Code des Scripts liegt nicht in diesem Repo.
   - Gesendet wird als `text/plain`, weil Apps Script keine CORS-Voranfragen beantwortet. Die Content-Security-Policy erlaubt dafür `script.google.com` und `script.googleusercontent.com`.
   - Nach Änderungen am Script: Bereitstellungen verwalten → Bearbeiten → Neue Version. So bleibt die Adresse gleich.
