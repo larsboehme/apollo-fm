@@ -139,3 +139,32 @@ FAQ = [
     ('Können wir mehrere Leistungen kombinieren?',
      'Ja. Sie können die Unterhaltsreinigung mit Glasreinigung, Winterdienst oder Hausmeisterleistungen kombinieren. Sie haben dann einen Ansprechpartner und eine Rechnung.'),
 ]
+
+# Seite für Direktlinks (Werbung, Anschreiben): nicht verlinkt, nicht in der Sitemap, noindex.
+# LANDINGPAGE = False -> nur in der Vorschau gebaut, True -> auch in docs/ (live).
+LANDINGPAGE = False
+LANDING_PFAD = 'kennenlernen/'
+LANDING_VIDEO = 'lars-boehme'   # .mp4, .jpg (Standbild) und .vtt (Untertitel) in assets/video
+LANDING_VORTEILE = [
+    ('Ein fester Ansprechpartner', 'Eine Person kennt Ihr Objekt und ist für Sie erreichbar, wenn etwas ist. Keine Hotline, kein Weiterreichen.'),
+    ('Regelmäßige Objektkontrollen', 'Mit dem Thema Reinigung haben Sie nichts mehr zu tun. Mängel sollen uns auffallen, bevor sie Ihnen auffallen, und gehen intern direkt an das Team.'),
+    ('Kein Sparen an Mopp und Lappen', 'Jeder Bereich bekommt einen frischen Wischbezug und eigene Tücher. Sanitär und Schreibtisch bleiben strikt getrennt.'),
+]
+# (Was wir aus der Praxis kennen, So machen wir es)
+LANDING_VERGLEICH = [
+    ('Ein Mopp für die komplette Etage', 'Ein frischer Wischbezug für jeden Bereich'),
+    ('Der Lappen aus der Toilette wischt danach den Schreibtisch', 'Getrennte Tücher für Sanitär und Arbeitsplatz'),
+]
+# Karte: Einsatzgebiet (Orte), keine Objekte. Orte: Name, Breite, Länge, CSS-Klasse. flaeche: Umriss, schematisch.
+LANDING_REGIONEN = [
+    dict(id='ruhrgebiet', name='Duisburg und Ruhrgebiet', text='Duisburg ist unser Standort und unser Schwerpunkt. Von hier aus sind wir in allen Stadtbezirken und im westlichen Ruhrgebiet für Sie da.',
+         flaeche=[(51.50, 6.66), (51.575, 6.90), (51.565, 7.14), (51.41, 7.14), (51.365, 6.96), (51.375, 6.655)],
+         orte=[('Duisburg', 51.418, 6.79, 'lp-duisburg'), ('Oberhausen', 51.482, 6.86, ''), ('Mülheim an der Ruhr', 51.388, 6.93, 'lp-klein'), ('Essen', 51.452, 7.05, 'lp-gross'), ('Bottrop', 51.525, 6.93, ''), ('Gelsenkirchen', 51.55, 7.05, 'lp-klein')]),
+    dict(id='niederrhein', name='Niederrhein', text='Von Kleve bis Krefeld sind wir am gesamten Niederrhein für Ihr Gewerbeobjekt da. Die Anfahrt ist in der Pauschale enthalten.',
+         flaeche=[(51.83, 6.06), (51.87, 6.24), (51.76, 6.58), (51.68, 6.76), (51.575, 6.90), (51.50, 6.66), (51.375, 6.655), (51.29, 6.62), (51.21, 6.32), (51.50, 6.18), (51.66, 6.06)],
+         orte=[('Kleve', 51.785, 6.17, 'lp-gross'), ('Emmerich am Rhein', 51.832, 6.30, 'lp-klein'), ('Goch', 51.68, 6.17, ''), ('Xanten', 51.65, 6.40, ''), ('Wesel', 51.665, 6.67, 'lp-gross'), ('Kevelaer', 51.585, 6.26, ''),
+               ('Geldern', 51.517, 6.33, ''), ('Rheinberg', 51.55, 6.55, ''), ('Dinslaken', 51.578, 6.78, ''), ('Kamp-Lintfort', 51.497, 6.50, 'lp-klein'), ('Moers', 51.448, 6.58, ''), ('Krefeld', 51.335, 6.54, 'lp-gross'), ('Viersen', 51.255, 6.41, '')]),
+    dict(id='duesseldorf', name='Düsseldorf', text='In der Landeshauptstadt und den Nachbarstädten Neuss und Ratingen übernehmen wir die Reinigung Ihrer Gewerbeflächen nach festem Plan.',
+         flaeche=[(51.375, 6.655), (51.365, 6.96), (51.28, 6.96), (51.16, 6.88), (51.15, 6.60), (51.29, 6.62)],
+         orte=[('Düsseldorf', 51.235, 6.78, 'lp-gross'), ('Neuss', 51.185, 6.69, ''), ('Ratingen', 51.305, 6.85, '')]),
+]

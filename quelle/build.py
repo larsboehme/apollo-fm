@@ -175,7 +175,8 @@ def ld_breadcrumb(crumbs):
             'itemListElement': [{'@type': 'ListItem', 'position': i, 'name': n, 'item': URL + '/' + p} for i, (p, n) in enumerate(crumbs, 1)]}
 
 
-def seite(pfad, tiefe, titel, beschreibung, inhalt, aktiv='', index=True, ld=False, crumbs=None, ld_extra=None, og=None):
+def seite(pfad, tiefe, titel, beschreibung, inhalt, aktiv='', index=True, ld=False, crumbs=None, ld_extra=None, og=None, schlank=False):
+    """schlank=True: Kopf ohne Menü, kurzer Fuß, Schnellkontakt auf #anfrage (Seite für Direktlinks)."""
     pre = '../' * tiefe
     robots = 'index, follow' if (index and not ENTWURF) else 'noindex, nofollow'
     nav_html = ''.join(
@@ -188,6 +189,60 @@ def seite(pfad, tiefe, titel, beschreibung, inhalt, aktiv='', index=True, ld=Fal
     ld_html = (ld_json() if ld else '') + ld_tags((ld_extra or []) + ([ld_breadcrumb(crumbs)] if crumbs else []))
     band = ('<div class="draft-bar" role="note"><strong>Entwurf</strong> – nicht veröffentlicht. Registerdaten und Datenschutzangaben werden vor dem Livegang ergänzt.</div>'
             if ENTWURF else '')
+    css_extra = ''
+    if schlank:
+        css_extra = f'\n<link rel="stylesheet" href="{pre}assets/landing.css?v={VERSION}">'
+        kopf = f'''<header class="site-header">
+  <div class="wrap header-in">
+    <a class="brand" href="{link('', tiefe)}"><img src="{pre}assets/img/logo-wortmarke.svg" alt="{MARKE} – Startseite" width="376" height="80"></a>
+    <div class="lp-head-actions"><a class="nav-tel" href="tel:{TEL_LINK}" aria-label="Anrufen: {TEL}">{ico('phone')}<span>{TEL}</span></a><a class="btn btn-gold btn-sm" href="#anfrage">Angebot anfragen</a></div>
+  </div>
+</header>'''
+        fuss = f'''<footer class="site-footer"><div class="wrap lp-foot">
+  <span>{E(ANZEIGENAME)}, {STRASSE}, {PLZ} {ORT}</span>
+  <ul><li><a href="{link('impressum/', tiefe)}">Impressum</a></li><li><a href="{link('datenschutz/', tiefe)}">Datenschutz</a></li></ul>
+</div></footer>'''
+    else:
+        kopf = f'''<div class="topbar"><div class="wrap topbar-in">
+  <ul><li><a href="tel:{TEL_LINK}">{ico('phone')}{TEL}</a></li><li><a href="mailto:{EMAIL}">{ico('mail')}{EMAIL}</a></li></ul>
+  <ul><li><span>{ico('pin')}{STRASSE}, {PLZ} {ORT}</span></li><li><span>{ico('map')}{GEBIET_KURZ}</span></li></ul>
+</div></div>
+<header class="site-header">
+  <div class="wrap header-in">
+    <a class="brand" href="{link('', tiefe)}"><img src="{pre}assets/img/logo-wortmarke.svg" alt="{MARKE} – Startseite" width="376" height="80"></a>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="hauptnavigation" aria-label="Menü öffnen">{ico('menu', 'ico i-open')}{ico('close', 'ico i-close')}</button>
+    <nav class="nav" id="hauptnavigation" aria-label="Hauptnavigation">
+      <ul>{nav_html}</ul>
+      <a class="nav-tel" href="tel:{TEL_LINK}">{ico('phone')}<span>{TEL}</span></a>
+      <a class="btn btn-gold btn-sm" href="{link('kontakt/', tiefe)}">Angebot anfragen</a>
+    </nav>
+  </div>
+</header>'''
+        fuss = f'''<footer class="site-footer">
+  <div class="wrap">
+    <div class="foot-grid">
+      <div class="foot-brand">
+        <img src="{pre}assets/img/logo-wortmarke-weiss.svg" alt="{MARKE}" width="376" height="80" loading="lazy">
+        <p>Facility Management und Gebäudereinigung für Gewerbeimmobilien {GEBIET}.</p>
+      </div>
+      <div><h2>Leistungen</h2><ul>{leist}</ul></div>
+      <div><h2>Kontakt</h2><address>{E(ANZEIGENAME)}<br>{STRASSE}<br>{PLZ} {ORT}<br><a href="tel:{TEL_LINK}">{TEL}</a><br><a href="mailto:{EMAIL}">{EMAIL}</a></address></div>
+      <div><h2>Branchen und Region</h2><ul>
+        <li><a href="{link('leistungen/unterhaltsreinigung/', tiefe)}">Unterhaltsreinigung</a></li>
+        {''.join(f'<li><a href="{link("branchen/" + b["id"] + "/", tiefe)}">{b["kurztitel"]}</a></li>' for b in BRANCHEN_SEITEN)}
+        <li><a href="{link('standorte/duisburg/', tiefe)}">Gebäudereinigung Duisburg</a></li>
+        <li><a href="{link('einsatzgebiet/niederrhein/', tiefe)}">Gebäudereinigung Niederrhein</a></li>
+      </ul></div>
+      <div><h2>Unternehmen</h2><ul>
+        <li><a href="{link('ueber-uns/', tiefe)}">Über uns</a></li>
+        <li><a href="{link('kontakt/', tiefe)}">Kontakt und Anfrage</a></li>
+        <li><a href="{link('impressum/', tiefe)}">Impressum</a></li>
+        <li><a href="{link('datenschutz/', tiefe)}">Datenschutz</a></li>
+      </ul></div>
+    </div>
+    <div class="foot-bottom"><span>© 2026 {E(ANZEIGENAME)}</span><span>{STRASSE}, {PLZ} {ORT}</span></div>
+  </div>
+</footer>'''
     return f'''<!DOCTYPE html>
 <html lang="de">
 <head>
@@ -218,58 +273,20 @@ def seite(pfad, tiefe, titel, beschreibung, inhalt, aktiv='', index=True, ld=Fal
 <link rel="apple-touch-icon" href="{pre}assets/apple-touch-icon.png">
 <link rel="manifest" href="{pre}site.webmanifest">
 <link rel="preload" href="{pre}assets/fonts/dmsans-var.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="{pre}assets/style.css?v={VERSION}">
+<link rel="stylesheet" href="{pre}assets/style.css?v={VERSION}">{css_extra}
 {ld_html}
 </head>
 <body>
 <a class="skip" href="#inhalt">Zum Inhalt springen</a>
 {band}
-<div class="topbar"><div class="wrap topbar-in">
-  <ul><li><a href="tel:{TEL_LINK}">{ico('phone')}{TEL}</a></li><li><a href="mailto:{EMAIL}">{ico('mail')}{EMAIL}</a></li></ul>
-  <ul><li><span>{ico('pin')}{STRASSE}, {PLZ} {ORT}</span></li><li><span>{ico('map')}{GEBIET_KURZ}</span></li></ul>
-</div></div>
-<header class="site-header">
-  <div class="wrap header-in">
-    <a class="brand" href="{link('', tiefe)}"><img src="{pre}assets/img/logo-wortmarke.svg" alt="{MARKE} – Startseite" width="376" height="80"></a>
-    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="hauptnavigation" aria-label="Menü öffnen">{ico('menu', 'ico i-open')}{ico('close', 'ico i-close')}</button>
-    <nav class="nav" id="hauptnavigation" aria-label="Hauptnavigation">
-      <ul>{nav_html}</ul>
-      <a class="nav-tel" href="tel:{TEL_LINK}">{ico('phone')}<span>{TEL}</span></a>
-      <a class="btn btn-gold btn-sm" href="{link('kontakt/', tiefe)}">Angebot anfragen</a>
-    </nav>
-  </div>
-</header>
+{kopf}
 <main id="inhalt" tabindex="-1">
 {inhalt}
 </main>
-<footer class="site-footer">
-  <div class="wrap">
-    <div class="foot-grid">
-      <div class="foot-brand">
-        <img src="{pre}assets/img/logo-wortmarke-weiss.svg" alt="{MARKE}" width="376" height="80" loading="lazy">
-        <p>Facility Management und Gebäudereinigung für Gewerbeimmobilien {GEBIET}.</p>
-      </div>
-      <div><h2>Leistungen</h2><ul>{leist}</ul></div>
-      <div><h2>Kontakt</h2><address>{E(ANZEIGENAME)}<br>{STRASSE}<br>{PLZ} {ORT}<br><a href="tel:{TEL_LINK}">{TEL}</a><br><a href="mailto:{EMAIL}">{EMAIL}</a></address></div>
-      <div><h2>Branchen und Region</h2><ul>
-        <li><a href="{link('leistungen/unterhaltsreinigung/', tiefe)}">Unterhaltsreinigung</a></li>
-        {''.join(f'<li><a href="{link("branchen/" + b["id"] + "/", tiefe)}">{b["kurztitel"]}</a></li>' for b in BRANCHEN_SEITEN)}
-        <li><a href="{link('standorte/duisburg/', tiefe)}">Gebäudereinigung Duisburg</a></li>
-        <li><a href="{link('einsatzgebiet/niederrhein/', tiefe)}">Gebäudereinigung Niederrhein</a></li>
-      </ul></div>
-      <div><h2>Unternehmen</h2><ul>
-        <li><a href="{link('ueber-uns/', tiefe)}">Über uns</a></li>
-        <li><a href="{link('kontakt/', tiefe)}">Kontakt und Anfrage</a></li>
-        <li><a href="{link('impressum/', tiefe)}">Impressum</a></li>
-        <li><a href="{link('datenschutz/', tiefe)}">Datenschutz</a></li>
-      </ul></div>
-    </div>
-    <div class="foot-bottom"><span>© 2026 {E(ANZEIGENAME)}</span><span>{STRASSE}, {PLZ} {ORT}</span></div>
-  </div>
-</footer>
+{fuss}
 <div class="quick" aria-label="Schnellkontakt">
   <a class="btn btn-line" href="tel:{TEL_LINK}">{ico('phone')} Anrufen</a>
-  <a class="btn btn-gold" href="{link('kontakt/', tiefe)}">{ico('doc')} Angebot anfragen</a>
+  <a class="btn btn-gold" href="{'#anfrage' if schlank else link('kontakt/', tiefe)}">{ico('doc')} Angebot anfragen</a>
 </div>
 <script src="{pre}assets/site.js?v={VERSION}" defer></script>
 </body>
@@ -740,6 +757,75 @@ def kontaktseite():
                  inhalt, aktiv='kontakt/', crumbs=[('', 'Startseite'), ('kontakt/', 'Kontakt')])
 
 
+def gebietskarte():
+    """Eigene SVG-Karte des Einsatzgebiets (kein Kartendienst, keine Objekte). Klick auf Region oder Ort: landing.js."""
+    xy = lambda la, lo: (round((lo - 6.0) * 0.623 * 850 + 10), round((51.90 - la) * 850))
+    pfad = lambda ps: ' '.join(f'{x},{y}' for x, y in (xy(*p) for p in ps))
+    rhein = [(51.845, 6.16), (51.825, 6.26), (51.76, 6.38), (51.70, 6.45), (51.665, 6.52), (51.64, 6.60), (51.59, 6.66), (51.55, 6.68), (51.50, 6.69),
+             (51.44, 6.70), (51.39, 6.70), (51.35, 6.67), (51.30, 6.73), (51.25, 6.725), (51.215, 6.745), (51.20, 6.74), (51.175, 6.80)]
+    flaechen = ''.join(f'<polygon class="lp-flaeche" data-region="{r["id"]}" points="{pfad(r["flaeche"])}"/>' for r in LANDING_REGIONEN)
+    namen = ''.join(f'<text class="{c}" data-region="{r["id"]}" data-ort="{n}" x="{xy(la, lo)[0]}" y="{xy(la, lo)[1]}">{n.replace(" an der Ruhr", "").replace(" am Rhein", "")}</text>'
+                    for r in LANDING_REGIONEN for n, la, lo, c in r['orte'])
+    # Für Screenreader und Tastatur gibt es dieselbe Auswahl als Schaltflächen neben der Karte
+    return f'<svg class="lp-karte" viewBox="30 10 620 640" aria-hidden="true" focusable="false">{flaechen}<polyline class="lp-rhein" points="{pfad(rhein)}"/>{namen}</svg>'
+
+
+def landingseite():
+    t = 1
+    v = f'../assets/video/{LANDING_VIDEO}'
+    knopf = f'<a class="btn btn-gold" href="#anfrage">{ico("doc")} Angebot anfragen</a>'
+    vorteile = ''.join(f'<article><h3>{h}</h3><p>{E(x)}</p></article>' for h, x in LANDING_VORTEILE)
+    vergleich = ''.join(f'<tr><td>{E(a)}</td><td>{ico("check")}{E(b)}</td></tr>' for a, b in LANDING_VERGLEICH)
+    wahl = ''.join(f'<button type="button" data-region="{r["id"]}" aria-pressed="false">{r["name"]}</button>' for r in LANDING_REGIONEN)
+    regionen = ''.join(f'''<div class="lp-region" data-region="{r['id']}"><h3>{r['name']}</h3><p>{E(r['text'])}</p>
+    <ul>{''.join(f'<li><button type="button" data-region="{r["id"]}" data-ort="{o[0]}" aria-pressed="false">{o[0]}</button></li>' for o in r['orte'])}</ul></div>''' for r in LANDING_REGIONEN)
+    schritte = ''.join(f'<li class="step"><div class="step-top"><span class="step-ico">{ico(i)}</span><span class="step-label">Schritt {n}</span></div><h3>{h}</h3><p>{E(x)}</p></li>'
+                       for n, (i, h, x) in enumerate(SCHRITTE, 1))
+    form = formular('k', t).replace(f'value="Anfrage über {DOMAIN}"', f'value="Anfrage über {DOMAIN}/{LANDING_PFAD}"')
+    inhalt = f'''<section class="lp-hero" aria-labelledby="lp-h"><div class="lp-hero-in">
+  <div class="lp-hero-text">
+    <p class="kicker">Eine Minute mit Lars Böhme</p>
+    <h1 id="lp-h">Gebäude&shy;reinigung, auf die Sie sich verlassen können</h1>
+    <p class="lead">Für Gastronomie, Büros, Arztpraxen und Industrie. Im Video erfahren Sie, wie wir arbeiten und ab wann wir der richtige Partner sind.</p>
+    {knopf}
+    <p class="lp-ab">Laufende Reinigung ab {MINDEST} netto im Monat</p>
+  </div>
+  <figure class="lp-video"><div class="video-frame"><video class="hero-player" controls playsinline preload="metadata" poster="{v}.jpg">
+    <source src="{v}.mp4" type="video/mp4"><track kind="captions" src="{v}.vtt" srclang="de" label="Deutsch" default>Ihr Browser kann dieses Video nicht abspielen.</video>
+    <button class="video-play" type="button" aria-label="Video abspielen" data-video-play>{ico('play')}</button></div>
+    <figcaption><strong>Lars Böhme</strong>, Geschäftsführer der {E(ANZEIGENAME)}</figcaption></figure>
+</div></section>
+
+<section class="band" aria-labelledby="vorteile-h"><div class="wrap">
+  <div class="head"><h2 id="vorteile-h">Drei Vorteile, wenn Sie mit uns arbeiten</h2></div>
+  <div class="lp-vorteile">{vorteile}</div>
+  <table class="lp-vergleich"><thead><tr><th scope="col">Was wir aus der Praxis kennen</th><th scope="col">So machen wir es</th></tr></thead><tbody>{vergleich}</tbody></table>
+  <p class="lp-knopf">{knopf}</p>
+</div></section>
+
+<section class="band band-navy" aria-labelledby="gebiet-h"><div class="wrap lp-gebiet" data-karte>
+  <div><h2 id="gebiet-h">Hier sind wir für Sie tätig</h2>
+    <p>Von Kleve bis Düsseldorf, mit Schwerpunkt Duisburg. Wählen Sie Ihre Region oder Ihren Ort.</p>
+    <div class="lp-wahl" role="group" aria-label="Region wählen">{wahl}</div>
+    <div aria-live="polite">{regionen}</div>
+    <p class="lp-knopf"><a class="btn btn-gold" href="#anfrage" data-karte-anfrage>{ico('doc')} <span>Angebot anfragen</span></a></p></div>
+  {gebietskarte()}
+</div></section>
+
+<section class="band" aria-labelledby="ablauf-h"><div class="wrap">
+  <div class="head"><h2 id="ablauf-h">So kommen wir zusammen</h2></div>
+  <ol class="steps">{schritte}</ol>
+  <p class="lp-knopf">{knopf}</p>
+</div></section>
+
+<section class="band band-alt" id="anfrage" aria-labelledby="anfrage-h"><div class="wrap contact">
+  <div class="card"><h2 id="anfrage-h">Angebot anfragen</h2>{form}</div>{kontakt_aside(t)}
+</div></section>'''
+    return seite(f'/{LANDING_PFAD}', t, f'Lernen Sie uns kennen | {MARKE}',
+                 'Lars Böhme stellt Apollo Facility Management in einer Minute vor. Danach können Sie direkt ein Angebot anfragen.',
+                 inhalt, index=False, schlank=True).replace('</body>', f'<script src="../assets/landing.js?v={VERSION}" defer></script>\n</body>')
+
+
 def ph(key, label):
     v = RECHTLICHES[key]
     return E(v) if v else f'<span class="ph">{label} – bitte aus dem Handelsregisterauszug ergänzen</span>'
@@ -869,6 +955,13 @@ if __name__ == '__main__':
     schreibe('kontakt/index.html', kontaktseite())
     schreibe('impressum/index.html', impressum())
     schreibe('datenschutz/index.html', datenschutz())
+    if LANDINGPAGE or VORSCHAU:
+        os.makedirs(os.path.join(OUT, 'assets', 'video'), exist_ok=True)
+        for endung in ('mp4', 'jpg', 'vtt'):
+            shutil.copy(os.path.join(HIER, 'assets', 'video', f'{LANDING_VIDEO}.{endung}'), os.path.join(OUT, 'assets', 'video'))
+        for f in ('landing.css', 'landing.js'):
+            shutil.copy(os.path.join(HIER, 'assets', f), os.path.join(OUT, 'assets'))
+        schreibe(LANDING_PFAD + 'index.html', landingseite())
     schreibe('404.html', seite_404())
     schreibe('site.webmanifest', json.dumps({'name': MARKE, 'short_name': 'Apollo FM', 'lang': 'de', 'start_url': '/', 'display': 'standalone',
                                              'background_color': '#FFFFFF', 'theme_color': '#0E1B33',

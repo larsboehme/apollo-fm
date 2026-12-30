@@ -1,0 +1,62 @@
+/* Seite für Direktlinks: Kopf ohne Menü, Video bis an den Bildschirmrand, Vorteile, interaktive Gebietskarte */
+.lp-head-actions { margin-left: auto; display: flex; align-items: center; gap: 20px; }
+.lp-hero { background: var(--navy-900); color: #fff; overflow: hidden; }
+.lp-hero-in { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(28px, 4vw, 64px); align-items: center; padding-block: clamp(40px, 6vw, 88px); padding-left: max(clamp(16px, 4vw, 40px), (100vw - var(--wrap)) / 2); }
+.lp-hero h1 { font-size: clamp(2.1rem, 3.7vw, 3.3rem); hyphens: manual; }
+.lp-hero .lead { color: #C9D4E6; font-size: 1.12rem; margin: 20px 0 28px; max-width: 32em; }
+.lp-hero .kicker { color: #fff; }
+.lp-video { margin: 0; }
+.lp-video .video-frame { border-radius: var(--radius-lg) 0 0 var(--radius-lg); }
+.lp-video figcaption { margin-top: 14px; color: #C9D4E6; font-size: .95rem; }
+.lp-video figcaption strong { color: #fff; }
+@media (max-width: 900px) {
+  .lp-hero-in { grid-template-columns: minmax(0, 1fr); padding-left: 0; padding-bottom: 32px; }
+  .lp-hero-text, .lp-video figcaption { padding-inline: clamp(16px, 4vw, 40px); }
+  .lp-video .video-frame { border-radius: 0; }
+}
+
+.lp-ab { margin: 16px 0 0; color: #C9D4E6; font-size: .97rem; }
+.lp-knopf { margin: clamp(28px, 4vw, 44px) 0 0; }
+.lp-vorteile { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(24px, 4vw, 56px); }
+.lp-vorteile article { padding-top: 22px; border-top: 3px solid var(--navy-800); }
+.lp-vorteile h3 { font-size: 1.45rem; margin-bottom: 10px; }
+.lp-vorteile p { color: var(--muted); margin: 0; }
+@media (max-width: 860px) { .lp-vorteile { grid-template-columns: minmax(0, 1fr); } }
+
+.lp-vergleich { width: 100%; margin-top: clamp(40px, 5vw, 64px); border-collapse: separate; border-spacing: 0; border-radius: var(--radius); overflow: hidden; text-align: left; table-layout: fixed; }
+.lp-vergleich th, .lp-vergleich td { padding: 18px clamp(14px, 3vw, 32px); vertical-align: top; }
+.lp-vergleich th { font-size: 1rem; }
+.lp-vergleich td { border-top: 1px solid var(--line); font-size: clamp(1rem, 1.7vw, 1.2rem); line-height: 1.4; }
+.lp-vergleich :is(th, td):first-child { background: var(--surface); color: var(--muted); }
+.lp-vergleich :is(th, td):last-child { background: var(--navy-800); color: #fff; font-weight: 650; }
+.lp-vergleich td:last-child { border-color: rgba(255, 255, 255, .16); }
+.lp-vergleich .ico { display: inline-block; vertical-align: -.2em; margin-right: .5em; }
+
+.lp-gebiet { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: clamp(28px, 5vw, 72px); align-items: center; }
+.lp-gebiet p { color: #C9D4E6; margin: 14px 0 0; }
+.lp-gebiet .lp-knopf { margin-top: 32px; }
+.lp-wahl { display: flex; flex-wrap: wrap; gap: 8px; margin: 26px 0; }
+.lp-gebiet button { min-height: 44px; padding: 8px 16px; border: 1px solid rgba(255, 255, 255, .35); border-radius: 10px; background: transparent; color: #fff; font: inherit; font-weight: 600; cursor: pointer; }
+.lp-gebiet button:hover { border-color: #fff; }
+.lp-gebiet button[aria-pressed="true"] { background: #fff; border-color: #fff; color: var(--navy-900); }
+.lp-region + .lp-region { margin-top: 26px; }
+.lp-region ul { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+.lp-region li button { padding: 6px 13px; border-radius: 999px; font-size: .95rem; }
+.lp-gebiet :focus-visible { outline-color: #9DBBFF; }
+.lp-karte { width: 100%; height: auto; }
+.lp-flaeche { fill: #1B3158; stroke: var(--navy-900); stroke-width: 6; stroke-linejoin: round; cursor: pointer; transition: fill .2s; }
+.lp-flaeche:hover { fill: #26437A; }
+.lp-flaeche.ist-an { fill: #3A5F9E; }
+.lp-rhein { fill: none; stroke: #9DB4D6; stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
+.lp-karte text { fill: #DDE5F1; font: 600 18px "DM Sans", sans-serif; text-anchor: middle; paint-order: stroke; stroke: #14284B; stroke-width: 4px; stroke-linejoin: round; cursor: pointer; }
+.lp-karte text:hover, .lp-karte text.ist-an { fill: #fff; text-decoration: underline; text-underline-offset: 5px; text-decoration-thickness: 2px; }
+.lp-karte .lp-klein { font-size: 15px; }
+.lp-karte .lp-gross { font-size: 24px; font-weight: 750; }
+.lp-karte .lp-duisburg { font-size: 38px; font-weight: 800; fill: #fff; }
+@media (max-width: 860px) { .lp-gebiet { grid-template-columns: minmax(0, 1fr); } }
+
+.lp-foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 14px 32px; }
+.lp-foot a { color: #DDE5F1; }
+.lp-foot ul { display: flex; gap: 20px; }
+@media (max-width: 760px) { .lp-head-actions .btn { display: none; } }
+@media (max-width: 420px) { .lp-head-actions .nav-tel span { display: none; } .lp-head-actions .nav-tel { min-width: 48px; min-height: 48px; justify-content: center; } }
