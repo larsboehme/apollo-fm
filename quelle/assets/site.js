@@ -112,6 +112,14 @@
     var ziel = form.dataset.ziel;
     var endpoint = form.dataset.endpoint;           // leer = Versand deaktiviert (Entwurf/Vorschau)
 
+    var geladen = Date.now();
+
+    function zeigeFehler() {
+      var a = err.querySelector('a[data-mailto]');
+      if (a) a.href = mailtoLink(form, ziel);
+      err.hidden = false; err.focus();
+    }
+
     felder.forEach(function (el) {
       el.addEventListener('blur', function () { if (el.value || el.type === 'checkbox') pruefe(el); });
       el.addEventListener('input', function () { if (el.getAttribute('aria-invalid') === 'true') pruefe(el); });
@@ -136,7 +144,7 @@
 
       // Spam-Schutz: verstecktes Feld muss leer bleiben
       var hp = form.querySelector('.hp');
-      if (hp && hp.value) return;
+      if (hp && hp.value) { zeigeFehler(); return; }
 
       if (!endpoint) {
         if (info) { info.hidden = false; info.focus(); }
@@ -145,30 +153,32 @@
 
       var daten = {};
       new FormData(form).forEach(function (v, k) { daten[k] = v; });
+      daten._dauer = Math.round((Date.now() - geladen) / 1000);
       btn.disabled = true;
       var label = btn.innerHTML;
       btn.textContent = 'Wird gesendet …';
 
+      // text/plain, weil Google Apps Script keine CORS-Voranfrage (OPTIONS) beantwortet
+      var abbruch = new AbortController();
+      var frist = setTimeout(function () { abbruch.abort(); }, 45000);
       fetch(endpoint, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-        body: JSON.stringify(daten)
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(daten),
+        signal: abbruch.signal
       }).then(function (r) {
         if (!r.ok) throw new Error('HTTP ' + r.status);
         return r.json();
       }).then(function (res) {
-        if (res && (res.success === true || res.success === 'true')) {
+        if (res && res.success === true) {
           form.reset();
           felder.forEach(function (el) { el.removeAttribute('aria-invalid'); });
           ok.hidden = false; ok.focus();
         } else {
           throw new Error('Antwort ohne Erfolg');
         }
-      }).catch(function () {
-        var a = err.querySelector('a[data-mailto]');
-        if (a) a.href = mailtoLink(form, ziel);
-        err.hidden = false; err.focus();
-      }).then(function () {
+      }).catch(zeigeFehler).then(function () {
+        clearTimeout(frist);
         btn.disabled = false;
         btn.innerHTML = label;
       });

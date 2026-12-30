@@ -43,9 +43,10 @@ cd quelle && python3 build.py && python3 pruefung.py   # pruefung.py braucht pla
 ## Kontaktformular – Versandweg
 
 - Prüfung im Browser (`assets/site.js`): Pflichtfelder, E-Mail-Format, Telefonformat, Einwilligung; Fehlermeldungen direkt am Feld, Fehlerübersicht, Fokus auf erstes fehlerhaftes Feld.
-- Versand im Live-Betrieb per `fetch` (JSON) an **FormSubmit**: `https://formsubmit.co/ajax/info@apollo-fm.de` → E-Mail an `info@apollo-fm.de`.
-  - Beim allerersten Absenden schickt FormSubmit eine Aktivierungsmail an info@apollo-fm.de. Erst nach Klick auf den Link werden Anfragen zugestellt.
-  - Spam-Schutz: verstecktes Feld `_honey`.
+- Versand im Live-Betrieb per `fetch` an ein eigenes **Google Apps Script** (Web-App im Google-Konto info@apollo-fm.de, Adresse in `FORM_ENDPOINT`). Es prüft die Angaben, trägt sie in eine Google-Tabelle ein und schickt eine E-Mail an `info@apollo-fm.de`, Antwortadresse ist der Kunde.
+  - Der Code des Scripts liegt nicht in diesem Repo.
+  - Gesendet wird als `text/plain`, weil Apps Script keine CORS-Voranfragen beantwortet. Die Content-Security-Policy erlaubt dafür `script.google.com` und `script.googleusercontent.com`.
+  - Nach Änderungen am Script: Bereitstellungen verwalten → Bearbeiten → Neue Version. So bleibt die Adresse gleich.
   - Schlägt der Versand fehl, zeigt die Seite einen Hinweis mit vorausgefülltem E-Mail-Link und der Telefonnummer.
 - `pruefung.py` fängt den Versand ab und verschickt nichts.
 - Im Entwurf (`ENTWURF = True`) wird nichts gesendet; nach erfolgreicher Prüfung erscheint ein Entwurfshinweis.
@@ -82,7 +83,7 @@ Vorhandene A/AAAA-Einträge für `@` und `www` (z. B. IONOS-Parkseite) vorher l�
 ## Noch offen
 
 1. GitHub Pages aktivieren, DNS setzen, HTTPS erzwingen.
-2. Formular einmal absenden und den FormSubmit-Aktivierungslink bestätigen.
+2. Nach jeder Änderung am Formularversand: einmal echt absenden und Mail und Tabelle prüfen.
 3. In `RECHTLICHES`: `registernummer` eintragen, sobald sie vorliegt. `ust_id` nach Erteilung.
 4. Impressum und Datenschutzerklärung fachkundig prüfen lassen.
 5. Google Search Console: Domain bestätigen, `https://apollo-fm.de/sitemap.xml` einreichen.
