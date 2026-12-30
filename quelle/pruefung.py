@@ -7,6 +7,7 @@ mobile Navigation per Tastatur, Formularvalidierung, Seitengewicht.
 import asyncio, os, sys, re, threading, functools, http.server, socketserver
 from urllib.parse import urljoin, urlparse
 from playwright.async_api import async_playwright
+from inhalte import LANDING_PFAD
 
 ROOT = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(__file__), '..', 'docs'))
 PORT = 8799
@@ -38,6 +39,9 @@ async def main():
                                 headers={'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': '*'})
         await ctx.route('https://formsubmit.co/**', formular_attrappe)
         seiten, gesehen, offen = {}, set(), ['/']
+        landing = f'/{LANDING_PFAD}'
+        hat_landing = os.path.isfile(os.path.join(ROOT, LANDING_PFAD, 'index.html'))
+        if hat_landing: offen.append(landing)
         fehler_konsole = []
         # ---- Crawl ----
         while offen:
@@ -118,6 +122,14 @@ async def main():
         for von, zu, anker in seiten.pop('_anker', []):
             if zu in seiten and anker not in seiten[zu]['ids']:
                 probleme.append(f'{von}: Link auf {zu}#{anker}, Anker fehlt')
+        # ---- Seite für Direktlinks: nirgends verlinkt, nicht in Sitemap/robots.txt, noindex ----
+        if hat_landing:
+            for von, d in seiten.items():
+                if von != landing and any(LANDING_PFAD in l for l in d['links']): probleme.append(f'{von}: verlinkt auf {landing}')
+            for f in ('sitemap.xml', 'robots.txt'):
+                fp = os.path.join(ROOT, f)
+                if os.path.isfile(fp) and LANDING_PFAD in open(fp, encoding='utf-8').read(): probleme.append(f'{f}: nennt {landing}')
+            if 'noindex' not in seiten[landing]['robots']: probleme.append(f'{landing}: noindex fehlt')
         for p_, t in fehler_konsole:
             probleme.append(f'{p_}: Konsolenfehler: {t}')
         infos.append('Geprüfte Seiten: ' + ', '.join(sorted(seiten)))
