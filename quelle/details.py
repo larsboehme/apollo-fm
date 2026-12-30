@@ -1,4 +1,4 @@
-"""Zusatzinhalte für die Unterseiten (Aufbau angelehnt an gebaeudeserviceboehme.de, Texte eigenständig formuliert)."""
+"""Zusatzinhalte für die Unterseiten."""
 from inhalte import MINDEST
 
 # ---------- je Leistung: Überblick, Zielgruppen, Vorteile, FAQ, verwandte Leistungen ----------
@@ -132,7 +132,7 @@ WARUM = [
     ('euro', 'Fester Monatspreis', 'Nach der Besichtigung ein klares Angebot mit Leistungsverzeichnis und Pauschale.'),
     ('building', 'Alles aus einer Hand', 'Reinigung, Glas, Haustechnik, Außenanlagen und Winterdienst über einen Partner.'),
     ('eye', 'Kontrolle vor Ort', 'Wir prüfen selbst, zu Beginn sehr engmaschig, danach wöchentlich oder 14-tägig.'),
-    ('pin', 'Aus Duisburg', 'Sitz in Duisburg, im Einsatz am Niederrhein, im Ruhrgebiet und in Düsseldorf.'),
+    ('pin', 'Aus Duisburg', 'Standort Duisburg, im Einsatz am Niederrhein, im Ruhrgebiet und in Düsseldorf.'),
 ]
 
 ZIELGRUPPEN = [
@@ -151,7 +151,7 @@ PAKETE = [
 
 # ---------- Über uns ----------
 UEBER_UNS = dict(
-    lead='Apollo Facility Management ist ein Dienstleister für Facility Management und Gebäudereinigung mit Sitz in Duisburg.',
+    lead='Apollo Facility Management ist ein Dienstleister für Facility Management und Gebäudereinigung mit Standort in Duisburg.',
     wer=['Wir reinigen und betreuen Gewerbeimmobilien am Niederrhein, im Ruhrgebiet und in Düsseldorf. Besonders zu Hause sind wir in Büros, Gastronomie und Arztpraxen. Im Mittelpunkt steht die laufende Unterhaltsreinigung, ergänzt um Glasreinigung, Haustechnik, Außenanlagen, Winterdienst und Sonderreinigungen.',
          'Hinter Apollo steht Erfahrung aus der Immobilienverwaltung und aus dem eigenen Reinigungsbetrieb. Wir kennen also beide Seiten: was Auftraggeber erwarten und was es braucht, damit ein Team diese Erwartungen jede Woche erfüllt.'],
     werte=[('Verlässlichkeit', 'Was vereinbart ist, wird erledigt, zum vereinbarten Zeitpunkt und ohne Nachfragen.'),
@@ -160,12 +160,12 @@ UEBER_UNS = dict(
            ('Vertrauen', 'Ihre Schlüssel, Räume und Daten behandeln wir mit der Sorgfalt, die Sie erwarten.')],
     arbeit=['Am Anfang steht immer ein Termin vor Ort, kostenlos und unverbindlich. Wir hören zu, sehen uns die Räume an und schlagen einen Plan vor, der zu Ihrem Betrieb passt.',
             'Danach erhalten Sie ein Leistungsverzeichnis mit festem Monatspreis. Nach Ihrer Zusage wird ein festes Team eingearbeitet, und wir kontrollieren die Arbeit von Anfang an selbst.'],
-    region='Unser Sitz ist in Duisburg-Meiderich. Von hier aus sind wir schnell am Niederrhein, im westlichen Ruhrgebiet und in Düsseldorf.',
+    region='Unser Standort ist in Duisburg-Meiderich. Von hier aus sind wir schnell am Niederrhein, im westlichen Ruhrgebiet und in Düsseldorf.',
 )
 
 # ---------- Standort Duisburg ----------
 DUISBURG = dict(
-    lead='Unser Sitz in Duisburg-Meiderich. Von hier betreuen wir Objekte in allen Duisburger Stadtbezirken und darüber hinaus.',
+    lead='Unser Standort in Duisburg-Meiderich. Von hier betreuen wir Objekte in allen Duisburger Stadtbezirken und darüber hinaus.',
     text=['Duisburg ist Logistik- und Industriestandort, Hafenstadt und Dienstleistungszentrum zugleich. Entsprechend vielfältig sind die Objekte: Büros am Innenhafen, Praxen in den Stadtteilen, Gastronomie in der Innenstadt und Gewerbeflächen im Norden und Westen.',
           'Aus Meiderich erreichen wir jeden Stadtbezirk in kurzer Zeit. Das bedeutet für Sie verlässliche Einsatzzeiten und schnelle Reaktion, wenn einmal etwas Besonderes anfällt.'],
     bezirke=[('Mitte', ['Altstadt', 'Dellviertel', 'Duissern', 'Hochfeld', 'Kaßlerfeld', 'Neudorf-Nord', 'Neudorf-Süd', 'Neuenkamp', 'Wanheimerort']),
@@ -179,7 +179,7 @@ DUISBURG = dict(
             ('Düsseldorf und Umgebung', ['Düsseldorf', 'Ratingen', 'Meerbusch', 'Neuss', 'Velbert', 'Heiligenhaus', 'Mettmann']),
             ('Niederrhein', ['Moers', 'Dinslaken', 'Krefeld', 'Kamp-Lintfort', 'Rheinberg', 'Neukirchen-Vluyn', 'Voerde', 'Wesel'])],
     warum=['Kostenlose Besichtigung und Festpreisangebot', 'Fester Ansprechpartner und festes Team', 'Reinigung außerhalb Ihrer Öffnungszeiten', 'Reinigung, Haustechnik und Außenanlagen aus einer Hand', 'Regelmäßige Kontrolle vor Ort'],
-    faq=[('Wo sitzen Sie in Duisburg?', 'Unsere Adresse ist Auf dem Damm 112, 47137 Duisburg. Telefonisch erreichen Sie uns unter 0203 79908304.'),
+    faq=[('Wo finde ich Sie in Duisburg?', 'Unsere Adresse ist Auf dem Damm 112, 47137 Duisburg. Telefonisch erreichen Sie uns unter 0203 79908304.'),
          ('Für welche Objekte sind Sie in Duisburg tätig?', 'Vor allem Büros und Verwaltungen, Arztpraxen und Gastronomiebetriebe, außerdem Geschäfts- und Wohnhäuser für Verwalter und Eigentümer.'),
          ('Sind Sie auch außerhalb von Duisburg tätig?', 'Ja. Wir betreuen Objekte am gesamten Niederrhein, im westlichen Ruhrgebiet und in Düsseldorf.')],
 )
@@ -251,7 +251,7 @@ NIEDERRHEIN = dict(
     beschreibung='Gebäudereinigung am Niederrhein: Büro-, Praxis- und Gastronomiereinigung in Moers, Wesel, Kevelaer, Geldern, Kleve und Krefeld. Mit festem Monatspreis.',
     h1='Gebäudereinigung am Niederrhein',
     lead='Von Duisburg aus betreuen wir Gewerbeimmobilien am gesamten Niederrhein: in den Kreisen Wesel, Kleve und Viersen, in Krefeld und im Rhein-Kreis Neuss.',
-    text=['Der Niederrhein ist für uns kein Randgebiet, sondern Kernregion. Viele unserer Einsätze führen uns in die Städte und Gemeinden zwischen Rhein und niederländischer Grenze, in Gewerbegebiete, Ärztehäuser, Innenstädte und Ortskerne.',
+    text=['Der Niederrhein ist für uns kein Randgebiet, sondern Kernregion. Wir reinigen und betreuen Objekte in den Städten und Gemeinden zwischen Rhein und niederländischer Grenze, in Gewerbegebieten, Ärztehäusern, Innenstädten und Ortskernen.',
           'Für Sie heißt das: dieselben Leistungen, dieselben Standards und derselbe feste Ansprechpartner wie in Duisburg. Nach der kostenlosen Besichtigung erhalten Sie ein Leistungsverzeichnis mit fester Monatspauschale, und ein eingearbeitetes Team übernimmt Ihr Objekt.'],
     kreise=[('Kreis Wesel', ['Alpen', 'Dinslaken', 'Hamminkeln', 'Hünxe', 'Kamp-Lintfort', 'Moers', 'Neukirchen-Vluyn', 'Rheinberg', 'Schermbeck', 'Sonsbeck', 'Voerde', 'Wesel', 'Xanten']),
             ('Kreis Kleve', ['Bedburg-Hau', 'Emmerich am Rhein', 'Geldern', 'Goch', 'Issum', 'Kalkar', 'Kerken', 'Kevelaer', 'Kleve', 'Kranenburg', 'Rees', 'Rheurdt', 'Straelen', 'Uedem', 'Wachtendonk', 'Weeze']),

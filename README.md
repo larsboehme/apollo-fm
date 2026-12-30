@@ -3,8 +3,7 @@
 Website von **Apollo Facility Management** (Apollo Facility Management GmbH i. G.), Duisburg.
 Statische Seite ohne Framework, gehostet über GitHub Pages.
 
-> **Status: ENTWURF – nicht veröffentlichen.** GitHub Pages ist noch nicht aktiviert, DNS ist noch nicht eingerichtet.
-> Die Seite trägt `noindex`, `robots.txt` sperrt alles, das Formular sendet nicht, Impressum und Datenschutz enthalten markierte Platzhalter.
+> **Status: live-fähig** (`ENTWURF = False`). `docs/` ist die fertige Website. Registernummer und USt-IdNr. fehlen noch und werden im Impressum weggelassen, bis sie in `RECHTLICHES` stehen.
 
 ## Aufbau
 
@@ -37,7 +36,7 @@ cd quelle && python3 build.py && python3 pruefung.py   # pruefung.py braucht pla
 | `/einsatzgebiet/niederrhein/` | Einsatzgebiet Niederrhein (Kreis Wesel, Kreis Kleve, Krefeld) |
 | `/ueber-uns/` | Über uns |
 | `/kontakt/` | Anfrageformular, Direktkontakt |
-| `/impressum/`, `/datenschutz/` | Entwurf mit Platzhaltern, `noindex` |
+| `/impressum/`, `/datenschutz/` | Rechtstexte, `noindex` |
 | `/404.html` | Fehlerseite |
 
 ## Kontaktformular – Versandweg
@@ -47,9 +46,10 @@ cd quelle && python3 build.py && python3 pruefung.py   # pruefung.py braucht pla
   - Beim allerersten Absenden schickt FormSubmit eine Aktivierungsmail an info@apollo-fm.de. Erst nach Klick auf den Link werden Anfragen zugestellt.
   - Spam-Schutz: verstecktes Feld `_honey`.
   - Schlägt der Versand fehl, zeigt die Seite einen Hinweis mit vorausgefülltem E-Mail-Link und der Telefonnummer.
+- `pruefung.py` fängt den Versand ab und verschickt nichts.
 - Im Entwurf (`ENTWURF = True`) wird nichts gesendet; nach erfolgreicher Prüfung erscheint ein Entwurfshinweis.
 
-## Hosting-Konfiguration (erst beim Livegang ausführen)
+## Hosting-Konfiguration
 
 ### 1. GitHub Pages
 Repository → Settings → Pages:
@@ -60,6 +60,8 @@ Repository → Settings → Pages:
 Zusätzlich empfohlen: Profil-Settings → Pages → **Add a verified domain** `apollo-fm.de` (TXT-Eintrag `_github-pages-challenge-larsboehme`), damit niemand anderes die Domain mit einem eigenen Repo belegen kann.
 
 ### 2. DNS bei IONOS (Domain apollo-fm.de)
+Reihenfolge: erst Custom domain bei GitHub eintragen, dann DNS ändern. MX-, TXT- und DKIM-Einträge (E-Mail) nicht anfassen.
+
 Vorhandene A/AAAA-Einträge für `@` und `www` (z. B. IONOS-Parkseite) vorher löschen.
 
 | Typ | Host | Wert |
@@ -76,23 +78,17 @@ Vorhandene A/AAAA-Einträge für `@` und `www` (z. B. IONOS-Parkseite) vorher l�
 
 `www.apollo-fm.de` wird von GitHub automatisch auf `apollo-fm.de` umgeleitet.
 
-### 3. E-Mail (Google Workspace, falls so entschieden)
-MX- und TXT-Einträge kommen aus der Google-Admin-Konsole (Domain-Bestätigung, MX `smtp.google.com`, SPF `v=spf1 include:_spf.google.com ~all`, DKIM aus der Admin-Konsole, DMARC z. B. `v=DMARC1; p=none; rua=mailto:info@apollo-fm.de`). Die Website-Einträge oben stören die Mail-Einträge nicht.
+## Noch offen
 
-## Livegang-Checkliste
-
-1. Gründung: Schreibweise der Firma mit Gesellschaftsvertrag abgleichen (`RECHTLICHES['firma']` in `quelle/inhalte.py`).
-2. In `RECHTLICHES` eintragen: Geschäftsführung, Registergericht, HRB (nach Eintragung „i. G.“ entfernen), USt-IdNr., Verantwortlicher nach § 18 MStV, Mail-Anbieter.
-3. Datenschutzerklärung fachkundig prüfen lassen (Hosting GitHub/USA, FormSubmit, Mail-Anbieter).
-4. Postfach info@apollo-fm.de einrichten und testen.
-5. `ENTWURF = False` setzen, `python3 build.py` und `python3 pruefung.py` ausführen, committen.
-6. GitHub Pages aktivieren, DNS bei IONOS setzen, HTTPS erzwingen.
-7. Formular einmal absenden, FormSubmit-Aktivierungslink bestätigen, Testanfrage prüfen.
-8. Google Search Console: Domain bestätigen, `https://apollo-fm.de/sitemap.xml` einreichen.
+1. GitHub Pages aktivieren, DNS setzen, HTTPS erzwingen.
+2. Formular einmal absenden und den FormSubmit-Aktivierungslink bestätigen.
+3. Nach der Eintragung im Handelsregister in `RECHTLICHES`: „i. G.“ aus `firma` entfernen, `registernummer` eintragen. `ust_id` nach Erteilung.
+4. Impressum und Datenschutzerklärung fachkundig prüfen lassen.
+5. Google Search Console: Domain bestätigen, `https://apollo-fm.de/sitemap.xml` einreichen.
 
 ## Bilder
 
-Alle Fotos wurden auf Logos und Beschriftungen des Gebäudeservice Böhme geprüft; Motive mit Böhme-Branding wurden zugeschnitten oder nicht verwendet. Ausgeliefert werden WebP (640/1200 px) mit JPEG-Fallback.
+Ausgeliefert werden WebP (640/1200 px) mit JPEG-Fallback.
 
 ## SEO
 
@@ -107,7 +103,7 @@ Auf der Seite umgesetzt:
 
 Nach dem Livegang (außerhalb des Codes, aber für Rankings entscheidend):
 1. Google Search Console: Domain bestätigen, Sitemap einreichen, Seiten zur Indexierung anfragen
-2. Google-Unternehmensprofil für Apollo anlegen (Kategorie „Gebäudereinigungsdienst“, Einzugsgebiet Niederrhein/Ruhrgebiet/Düsseldorf, Website apollo-fm.de). **Achtung:** Adresse und Telefonnummer 0203 79908304 werden auch von Hausverwaltung/Gebäudeservice Böhme genutzt. Google kann Profile mit gleicher Adresse und Nummer zusammenlegen oder ablehnen – für Apollo möglichst eine eigene Telefonnummer verwenden.
+2. Google-Unternehmensprofil für Apollo anlegen (Kategorie „Gebäudereinigungsdienst“, Einzugsgebiet Niederrhein/Ruhrgebiet/Düsseldorf, Website apollo-fm.de).
 3. Bing Webmaster Tools (Import aus Search Console)
 4. Einträge in Branchenverzeichnisse (Gelbe Seiten, Das Örtliche, 11880, IHK-Firmenverzeichnis) mit identischer Schreibweise von Name, Adresse, Telefon
 5. Erste Google-Bewertungen von echten Apollo-Kunden einholen

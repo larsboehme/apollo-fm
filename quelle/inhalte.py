@@ -3,14 +3,14 @@
 ENTWURF = True  -> Seite ist nicht für die Öffentlichkeit gedacht:
                    noindex überall, robots.txt sperrt alles, gelbes Entwurfsband,
                    Formular sendet nicht, Impressum zeigt Platzhalter.
-ENTWURF = False -> nur möglich, wenn alle Felder in RECHTLICHES ausgefüllt sind
-                   (build.py bricht sonst ab).
+ENTWURF = False -> Seite ist live. Pflicht sind firma, vertreten_durch, verantwortlich und mail_anbieter
+                   (build.py bricht sonst ab). Fehlen Register oder USt-IdNr., entfällt der Abschnitt im Impressum.
 """
 
-ENTWURF = True
+ENTWURF = False
 
-# Hero der Startseite mit Video-Player rechts statt Kontaktkarte. False = zurück zum Stand vor dem Video-Test.
-HERO_VIDEO = True
+# True = Video-Player rechts im Hero, False = Kontaktkarte. Erst wieder einschalten, wenn das echte Video da ist.
+HERO_VIDEO = False
 HERO_VIDEO_DATEI = 'hero-platzhalter.mp4'   # Platzhalter: langsame Kamerafahrt über das Duisburg-Foto
 
 MARKE = 'Apollo Facility Management'
@@ -28,15 +28,15 @@ ORTE = ['Duisburg', 'Moers', 'Wesel', 'Dinslaken', 'Kamp-Lintfort', 'Rheinberg',
 MINDEST = '1.000 €'
 FORM_ENDPOINT = 'https://formsubmit.co/ajax/' + EMAIL   # Versandweg im Live-Betrieb
 
-# Erst nach notarieller Gründung bzw. Eintragung ausfüllen. None = noch offen.
+# None = noch offen, wird auf der Seite weggelassen.
 RECHTLICHES = {
-    'firma': 'Apollo Facility Management GmbH',  # im Handelsregister eingetragen (Dez. 2026)
+    'firma': 'Apollo Facility Management GmbH i. G.',  # „i. G.“ erst nach Eintragung im Handelsregister entfernen
     'vertreten_durch': 'Lars Böhme (Geschäftsführer)',
-    'registergericht': 'Amtsgericht Kleve',     # z. B. "Amtsgericht Duisburg"
+    'registergericht': 'Amtsgericht Kleve',     # erscheint erst zusammen mit der Registernummer
     'registernummer': None,      # HRB ...
     'ust_id': None,              # USt-IdNr. nach Erteilung
     'verantwortlich': 'Lars Böhme',  # Verantwortlich i. S. d. § 18 Abs. 2 MStV
-    'mail_anbieter': None,       # Anbieter des Postfachs, z. B. "Google Workspace (Google Cloud EMEA Ltd.)"
+    'mail_anbieter': 'Google Workspace (Google Cloud EMEA Limited, Dublin, Irland)',
 }
 
 LEISTUNGEN = [
@@ -127,7 +127,7 @@ FAQ = [
     ('Ab welchem Auftragsvolumen arbeiten Sie?',
      f'Für die laufende gewerbliche Unterhaltsreinigung nehmen wir Aufträge ab {MINDEST} netto im Monat an. So können wir jedem Objekt die Betreuung und Kontrolle geben, die es braucht. Ergänzende Leistungen wie Glasreinigung oder Winterdienst bieten wir vor allem zusätzlich zur Unterhaltsreinigung an.'),
     ('In welchem Gebiet sind Sie tätig?',
-     f'Unser Sitz ist in Duisburg. Wir betreuen Objekte am gesamten Niederrhein, im westlichen Ruhrgebiet und in Düsseldorf, zum Beispiel in {", ".join(ORTE[:-1])} und {ORTE[-1]}. Eine vollständige Übersicht finden Sie auf den Seiten Standort Duisburg und Einsatzgebiet Niederrhein.'),
+     f'Unser Standort ist in Duisburg. Wir betreuen Objekte am gesamten Niederrhein, im westlichen Ruhrgebiet und in Düsseldorf, zum Beispiel in {", ".join(ORTE[:-1])} und {ORTE[-1]}. Eine vollständige Übersicht finden Sie auf den Seiten Standort Duisburg und Einsatzgebiet Niederrhein.'),
     ('Was kostet die Reinigung?',
      'Das hängt von Fläche, Ausstattung, Rhythmus und Leistungsumfang ab. Nach der kostenlosen Besichtigung bekommen Sie ein Leistungsverzeichnis mit fester Monatspauschale, damit Sie genau wissen, was Sie bezahlen.'),
     ('Wann wird gereinigt?',
@@ -137,5 +137,5 @@ FAQ = [
     ('Ist das Verbrauchsmaterial enthalten?',
      'Das legen wir im Angebot fest. Auf Wunsch stellen wir Papierhandtücher, Toilettenpapier, Seife und Müllbeutel und füllen sie bei jedem Einsatz auf.'),
     ('Können wir mehrere Leistungen kombinieren?',
-     'Ja. Viele Kunden kombinieren die Unterhaltsreinigung mit Glasreinigung, Winterdienst oder Hausmeisterleistungen. Sie haben dann einen Ansprechpartner und eine Rechnung.'),
+     'Ja. Sie können die Unterhaltsreinigung mit Glasreinigung, Winterdienst oder Hausmeisterleistungen kombinieren. Sie haben dann einen Ansprechpartner und eine Rechnung.'),
 ]
