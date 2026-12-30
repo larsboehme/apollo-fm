@@ -142,7 +142,7 @@ FAQ = [
 
 # Seite für Direktlinks (Werbung, Anschreiben): nicht verlinkt, nicht in der Sitemap, noindex.
 # LANDINGPAGE = False -> nur in der Vorschau gebaut, True -> auch in docs/ (live).
-LANDINGPAGE = False
+LANDINGPAGE = True
 LANDING_PFAD = 'kennenlernen/'
 LANDING_VIDEO = 'lars-boehme'   # .mp4, .jpg (Standbild) und .vtt (Untertitel) in assets/video
 LANDING_VORTEILE = [
@@ -154,6 +154,9 @@ LANDING_VORTEILE = [
 LANDING_VERGLEICH = [
     ('Ein Mopp für die komplette Etage', 'Ein frischer Wischbezug für jeden Bereich'),
     ('Der Lappen aus der Toilette wischt danach den Schreibtisch', 'Getrennte Tücher für Sanitär und Arbeitsplatz'),
+    ('Mängel fallen zuerst dem Kunden auf', 'Regelmäßige Objektkontrollen, Kritik geht intern direkt ans Team'),
+    ('Wechselnde Ansprechpartner, niemand kennt das Objekt', 'Ein fester Ansprechpartner, der Ihr Objekt kennt'),
+    ('Stundenzettel und Nachberechnungen', 'Feste Monatspauschale, vorher schriftlich vereinbart'),
 ]
 # Karte: Einsatzgebiet (Orte), keine Objekte. Orte: Name, Breite, Länge, CSS-Klasse. flaeche: Umriss, schematisch.
 LANDING_REGIONEN = [

@@ -38,7 +38,7 @@ cd quelle && python3 build.py && python3 pruefung.py   # pruefung.py braucht pla
 | `/kontakt/` | Anfrageformular, Direktkontakt |
 | `/impressum/`, `/datenschutz/` | Rechtstexte, `noindex` |
 | `/404.html` | Fehlerseite |
-| `/kennenlernen/` | Seite für Direktlinks mit Video. Nicht verlinkt, nicht in der Sitemap, `noindex`. Geht erst mit `LANDINGPAGE = True` live. |
+| `/kennenlernen/` | Seite für Direktlinks mit Video. Nicht verlinkt, nicht in der Sitemap, `noindex`. Schalter: `LANDINGPAGE`. |
 
 ## Kontaktformular – Versandweg
 
