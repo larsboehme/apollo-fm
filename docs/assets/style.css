@@ -391,7 +391,7 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: var(--n
 .svc-ask h3 { margin-bottom: 8px; }
 .svc-ask p { color: #4B3E1E; font-size: .96rem; margin-bottom: 18px; }
 
-/* ================= Aufbau wie gebaeudeserviceboehme.de ================= */
+/* ================= Unterseiten ================= */
 /* Kontaktleiste oben */
 .topbar { background: var(--navy-950); color: #C9D4E6; font-size: .88rem; }
 .topbar-in { display: flex; justify-content: space-between; gap: 16px; min-height: 40px; align-items: center; flex-wrap: wrap; }

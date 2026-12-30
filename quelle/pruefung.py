@@ -32,6 +32,11 @@ async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch(executable_path='/usr/bin/google-chrome')
         ctx = await b.new_context(viewport={'width': 1366, 'height': 900})
+        # Formularversand abfangen: die Prüfung darf nie echte Anfragen verschicken
+        async def formular_attrappe(route):
+            await route.fulfill(status=200, content_type='application/json', body='{"success":"true"}',
+                                headers={'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': '*'})
+        await ctx.route('https://formsubmit.co/**', formular_attrappe)
         seiten, gesehen, offen = {}, set(), ['/']
         fehler_konsole = []
         # ---- Crawl ----
@@ -180,9 +185,10 @@ async def main():
         infos.append(f'Formular mit falscher E-Mail/Telefon: {r}')
         if len(r) != 2: probleme.append(f'Formatprüfung unerwartet: {r}')
         await pg.fill('#k-email', 'test@example.com'); await pg.fill('#k-telefon', '0203 123456')
-        await pg.click('form button[type=submit]'); await pg.wait_for_timeout(150)
-        r = await pg.evaluate('({info: !document.querySelector("[data-state=info]").hidden, ok: !document.querySelector("[data-state=ok]").hidden})')
-        infos.append(f'Formular gültig abgeschickt (Entwurf): Entwurfshinweis sichtbar={r["info"]}, Erfolgsmeldung={r["ok"]}')
+        await pg.click('form button[type=submit]'); await pg.wait_for_timeout(600)
+        if not await pg.evaluate('[...document.querySelectorAll("[data-state=info],[data-state=ok]")].some(e => !e.hidden)'): probleme.append('Gültiges Formular: keine Rückmeldung')
+        r = await pg.evaluate('({info: document.querySelector("[data-state=info]")?.hidden === false, ok: !document.querySelector("[data-state=ok]").hidden})')
+        infos.append(f'Formular gültig abgeschickt (Versand abgefangen): Entwurfshinweis sichtbar={r["info"]}, Erfolgsmeldung={r["ok"]}')
         await pg.close()
 
         # ---- Screenshots ----

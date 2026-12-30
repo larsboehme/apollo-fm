@@ -14,9 +14,9 @@ MODUS = sys.argv[1] if len(sys.argv) > 1 else 'live'
 VORSCHAU = MODUS == 'vorschau'
 OUT = os.path.join(HIER, '..', 'vorschau' if VORSCHAU else 'docs')
 E = html.escape
-STAND = '06.12.2026'
+STAND = '30.12.2026'
 
-offen = [k for k, v in RECHTLICHES.items() if not v]
+offen = [k for k in ('firma', 'vertreten_durch', 'verantwortlich', 'mail_anbieter') if not RECHTLICHES[k]]
 if not ENTWURF and offen:
     sys.exit('Abbruch: ENTWURF=False, aber diese Pflichtangaben fehlen noch: ' + ', '.join(offen))
 
@@ -303,6 +303,8 @@ def formular(prefix, tiefe, vorwahl=''):
         f'<div class="field"><label for="{prefix}-{name}">{label}{" <span class=" + chr(34) + "req" + chr(34) + " aria-hidden=" + chr(34) + "true" + chr(34) + ">*</span>" if req else ""}</label>'
         f'<select id="{prefix}-{name}" name="{name}"{" required" if req else ""} aria-describedby="{prefix}-{name}-err" data-msg="Bitte wählen Sie eine Option."><option value="">Bitte wählen</option>{opt(xs)}</select>'
         f'<span class="err" id="{prefix}-{name}-err" aria-live="polite"></span></div>')
+    info = '' if ENDPOINT else f'''  <p class="notice notice-info" data-state="info" role="status" tabindex="-1" hidden>Alle Angaben sind korrekt. Dies ist eine Entwurfsversion, deshalb wurde nichts versendet. Nach der Freischaltung geht die Anfrage an {EMAIL}.</p>
+'''
     return f'''<form class="form" data-form="anfrage" data-ziel="{EMAIL}" data-endpoint="{ENDPOINT}" novalidate>
   <p class="notice notice-err err-summary" data-state="summary" role="alert" tabindex="-1" hidden></p>
   <p class="hint">Felder mit <span class="req">*</span> sind Pflichtfelder.</p>
@@ -323,8 +325,7 @@ def formular(prefix, tiefe, vorwahl=''):
   <div class="form-actions"><button class="btn btn-gold" type="submit">{ico('doc')} Anfrage senden</button><a class="btn btn-line" href="tel:{TEL_LINK}">{ico('phone')} Lieber anrufen</a></div>
   <p class="notice notice-ok" data-state="ok" role="status" tabindex="-1" hidden>Danke, Ihre Anfrage ist angekommen. Wir melden uns, um einen Termin für die Besichtigung abzustimmen.</p>
   <p class="notice notice-err" data-state="err" role="alert" tabindex="-1" hidden>Die Anfrage konnte gerade nicht gesendet werden. Sie können sie <a data-mailto href="mailto:{EMAIL}">per E-Mail schicken</a> ({EMAIL}) oder uns unter {TEL} anrufen.</p>
-  <p class="notice notice-info" data-state="info" role="status" tabindex="-1" hidden>Alle Angaben sind korrekt. Dies ist eine Entwurfsversion, deshalb wurde nichts versendet. Nach der Freischaltung geht die Anfrage an {EMAIL}.</p>
-</form>'''
+{info}</form>'''
 
 
 def kontakt_aside(tiefe):
@@ -383,7 +384,7 @@ def startseite():
                        f'<source src="assets/video/{HERO_VIDEO_DATEI}" type="video/mp4">Ihr Browser kann dieses Video nicht abspielen.</video>'
                        f'<button class="video-play" type="button" aria-label="Video abspielen" data-video-play>{ico("play")}</button>'
                        + ('<span class="video-label">Platzhalter-Video</span>' if ENTWURF else '') +
-                       f'</div><figcaption><strong>Lars Böhme</strong><span>Geschäftsführer der Apollo Facility Management GmbH</span></figcaption></figure>')
+                       f'</div><figcaption><strong>Lars Böhme</strong><span>Geschäftsführer der {E(ANZEIGENAME)}</span></figcaption></figure>')
         hero_tel = f'<a class="btn btn-ghost" href="tel:{TEL_LINK}">{ico("phone")} {TEL}</a>'
     else:
         hero_rechts = kontakt_karte(t)
@@ -444,7 +445,7 @@ def startseite():
   <div class="wrap standort">
     <div>
       <p class="kicker">Standort</p><h2 id="standort-h">Gebäudereinigung in Duisburg und am Niederrhein</h2>
-      <p class="muted">Unser Sitz liegt in Duisburg-Meiderich. Von hier aus betreuen wir Objekte am gesamten Niederrhein, im westlichen Ruhrgebiet und in Düsseldorf, zum Beispiel in:</p>
+      <p class="muted">Unser Standort liegt in Duisburg-Meiderich. Von hier aus betreuen wir Objekte am gesamten Niederrhein, im westlichen Ruhrgebiet und in Düsseldorf, zum Beispiel in:</p>
       <ul class="orte">{''.join(f'<li>{o}</li>' for o in ORTE)}</ul>
       <div class="btn-row"><a class="btn btn-navy" href="{link('standorte/duisburg/', t)}">Standort Duisburg {ico('arrow')}</a><a class="btn btn-line" href="{link('einsatzgebiet/niederrhein/', t)}">Einsatzgebiet Niederrhein {ico('arrow')}</a></div>
     </div>
@@ -483,7 +484,7 @@ def leistungsseite():
                        'Von der täglichen Unterhaltsreinigung über Glas und Haustechnik bis zur Bauendreinigung vor der Eröffnung. Jede Leistung mit Leistungsverzeichnis und festem Preis.')
     inhalt += f'''<section class="band" aria-labelledby="alle-h"><div class="wrap"><h2 class="sr-only" id="alle-h">Alle Leistungen</h2><div class="services services-even">{karten(t)}</div></div></section>
 <section class="band band-alt" aria-labelledby="pakete-h"><div class="wrap">
-  <div class="head"><p class="kicker">Kombinieren</p><h2 id="pakete-h">Typische Pakete</h2><p>Die meisten Kunden kombinieren mehrere Leistungen. Ein Ansprechpartner, eine Rechnung.</p></div>
+  <div class="head"><p class="kicker">Kombinieren</p><h2 id="pakete-h">Typische Pakete</h2><p>Mehrere Leistungen lassen sich frei kombinieren. Ein Ansprechpartner, eine Rechnung.</p></div>
   <div class="benefits">{pakete}</div>
 </div></section>
 {cta(t)}'''
@@ -619,7 +620,7 @@ def standort_duisburg():
 </div></section>
 {cta(t)}'''
     return seite('/standorte/duisburg/', t, 'Gebäudereinigung Duisburg | Apollo FM',
-                 f'Gebäudereinigung und Facility Management in Duisburg: Sitz Auf dem Damm 112, im Einsatz in allen Stadtbezirken und der Region. Telefon {TEL}.',
+                 f'Gebäudereinigung und Facility Management in Duisburg: Standort Auf dem Damm 112, im Einsatz in allen Stadtbezirken und der Region. Telefon {TEL}.',
                  inhalt, aktiv='standorte/duisburg/', crumbs=[('', 'Startseite'), ('standorte/duisburg/', 'Standort Duisburg')],
                  ld_extra=[ld_faq(d['faq'])])
 
@@ -713,7 +714,7 @@ def niederrhein():
     <div class="aside-card"><h2>Anfrage vom Niederrhein</h2><p>Kostenlose Besichtigung, Festpreisangebot, fester Ansprechpartner.</p>
       <ul class="c-list"><li><a href="tel:{TEL_LINK}">{ico('phone')}<span>{TEL}</span></a></li><li><a href="mailto:{EMAIL}">{ico('mail')}<span>{EMAIL}</span></a></li></ul>
       <a class="btn btn-gold btn-block" href="{link('kontakt/', t)}">Angebot anfragen</a></div>
-    <div class="aside-box"><h2>Unser Sitz</h2><address>{E(ANZEIGENAME)}<br>{STRASSE}<br>{PLZ} {ORT}</address>
+    <div class="aside-box"><h2>Unser Standort</h2><address>{E(ANZEIGENAME)}<br>{STRASSE}<br>{PLZ} {ORT}</address>
       <a class="link-arrow" href="{link('standorte/duisburg/', t)}">Standort Duisburg {ico('arrow')}</a></div>
   </aside>
 </div></section>
@@ -748,6 +749,15 @@ def impressum():
     t = 1
     hinweis = ('<p class="notice notice-info">Entwurf: Die markierten Registerangaben werden aus dem Handelsregisterauszug übernommen und vor dem Livegang geprüft.</p>'
                if ENTWURF else '')
+    register = ust = ''
+    if ENTWURF or RECHTLICHES['registernummer']:
+        register = f"""  <h2>Registereintrag</h2>
+  <p>Registergericht: {ph('registergericht', 'Registergericht')}<br>Registernummer: {ph('registernummer', 'HRB-Nummer')}</p>
+"""
+    if ENTWURF or RECHTLICHES['ust_id']:
+        ust = f"""  <h2>Umsatzsteuer-Identifikationsnummer</h2>
+  <p>gemäß § 27a UStG: {ph('ust_id', 'USt-IdNr.')}</p>
+"""
     inhalt = f'''<section class="page-head"><div class="wrap">
   <nav class="crumbs" aria-label="Brotkrumen"><ol><li><a href="{link('', t)}">Startseite</a></li><li aria-current="page">Impressum</li></ol></nav>
   <h1>Impressum</h1></div></section>
@@ -757,11 +767,7 @@ def impressum():
   <p>Vertreten durch: {ph('vertreten_durch', 'Geschäftsführung')}</p>
   <h2>Kontakt</h2>
   <p>Telefon: <a href="tel:{TEL_LINK}">{TEL}</a><br>E-Mail: <a href="mailto:{EMAIL}">{EMAIL}</a></p>
-  <h2>Registereintrag</h2>
-  <p>Registergericht: {ph('registergericht', 'Registergericht')}<br>Registernummer: {ph('registernummer', 'HRB-Nummer')}</p>
-  <h2>Umsatzsteuer-Identifikationsnummer</h2>
-  <p>gemäß § 27a UStG: {ph('ust_id', 'USt-IdNr.')}</p>
-  <h2>Verantwortlich für den Inhalt nach § 18 Abs. 2 MStV</h2>
+{register}{ust}  <h2>Verantwortlich für den Inhalt nach § 18 Abs. 2 MStV</h2>
   <p>{ph('verantwortlich', 'Name')}, Anschrift wie oben</p>
   <h2>Verbraucherstreitbeilegung</h2>
   <p>Wir sind nicht bereit und nicht verpflichtet, an Streitbeilegungsverfahren vor einer Verbraucherschlichtungsstelle teilzunehmen.</p>
@@ -784,10 +790,10 @@ def datenschutz():
   <h2>2. Überblick</h2>
   <p>Diese Website setzt keine Cookies, verwendet keine Analyse- oder Werbedienste und lädt keine Inhalte von fremden Servern. Schriften und Bilder werden von unserem eigenen Webspace ausgeliefert.</p>
   <h2>3. Hosting und Server-Logfiles</h2>
-  <p>Die Website wird über GitHub Pages bereitgestellt, einen Dienst der GitHub, Inc., USA. Beim Aufruf verarbeitet der Hoster technisch notwendige Daten, insbesondere IP-Adresse, Datum und Uhrzeit, aufgerufene Seite und Browserinformationen, um die Seite auszuliefern und die Sicherheit des Dienstes zu gewährleisten. Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO. Dabei kann eine Übermittlung in die USA stattfinden; <span class="ph">Grundlage der Übermittlung (z. B. EU-US Data Privacy Framework) vor Livegang prüfen</span>.</p>
+  <p>Die Website wird über GitHub Pages bereitgestellt, einen Dienst der GitHub, Inc., USA. Beim Aufruf verarbeitet der Hoster technisch notwendige Daten, insbesondere IP-Adresse, Datum und Uhrzeit, aufgerufene Seite und Browserinformationen, um die Seite auszuliefern und die Sicherheit des Dienstes zu gewährleisten. Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO. Dabei kann eine Übermittlung in die USA stattfinden. GitHub ist nach eigenen Angaben unter dem EU-US Data Privacy Framework zertifiziert.</p>
   <h2>4. Kontaktformular</h2>
   <p>Wenn Sie das Formular nutzen, verarbeiten wir Ihre Angaben (Name, Unternehmen, E-Mail, optional Telefon, Angaben zum Objekt und Ihre Nachricht), um Ihre Anfrage zu bearbeiten und ein Angebot zu erstellen. Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO (vorvertragliche Maßnahmen).</p>
-  <p>Technisch läuft der Versand über FormSubmit (formsubmit.co). Ihre Eingaben werden an FormSubmit übertragen und von dort per E-Mail an {EMAIL} weitergeleitet. <span class="ph">Sitz des Anbieters, Auftragsverarbeitung und Drittlandübermittlung vor Livegang prüfen</span>. Alternativ erreichen Sie uns ohne Formular per E-Mail oder Telefon.</p>
+  <p>Technisch läuft der Versand über FormSubmit (formsubmit.co), einen Dienst von Devro LABS. Ihre Eingaben werden an FormSubmit übertragen und von dort per E-Mail an {EMAIL} weitergeleitet. Dabei können Daten auch außerhalb der EU verarbeitet werden. Alternativ erreichen Sie uns ohne Formular per E-Mail oder Telefon.</p>
   <h2>5. Kontakt per E-Mail oder Telefon</h2>
   <p>Wenn Sie uns per E-Mail oder Telefon kontaktieren, verarbeiten wir Ihre Angaben zur Bearbeitung Ihres Anliegens (Art. 6 Abs. 1 lit. b bzw. f DSGVO). Unser E-Mail-Postfach wird betrieben von: {ph('mail_anbieter', 'E-Mail-Anbieter')}.</p>
   <h2>6. Speicherdauer</h2>
