@@ -30,7 +30,7 @@ FORM_ENDPOINT = 'https://formsubmit.co/ajax/' + EMAIL   # Versandweg im Live-Bet
 
 # None = noch offen, wird auf der Seite weggelassen.
 RECHTLICHES = {
-    'firma': 'Apollo Facility Management GmbH i. G.',  # „i. G.“ erst nach Eintragung im Handelsregister entfernen
+    'firma': 'Apollo Facility Management GmbH',
     'vertreten_durch': 'Lars Böhme (Geschäftsführer)',
     'registergericht': 'Amtsgericht Kleve',     # erscheint erst zusammen mit der Registernummer
     'registernummer': None,      # HRB ...

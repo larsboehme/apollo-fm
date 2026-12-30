@@ -1,6 +1,6 @@
 # apollo-fm.de
 
-Website von **Apollo Facility Management** (Apollo Facility Management GmbH i. G.), Duisburg.
+Website von **Apollo Facility Management** (Apollo Facility Management GmbH), Duisburg.
 Statische Seite ohne Framework, gehostet über GitHub Pages.
 
 > **Status: live-fähig** (`ENTWURF = False`). `docs/` ist die fertige Website. Registernummer und USt-IdNr. fehlen noch und werden im Impressum weggelassen, bis sie in `RECHTLICHES` stehen.
@@ -82,7 +82,7 @@ Vorhandene A/AAAA-Einträge für `@` und `www` (z. B. IONOS-Parkseite) vorher l�
 
 1. GitHub Pages aktivieren, DNS setzen, HTTPS erzwingen.
 2. Formular einmal absenden und den FormSubmit-Aktivierungslink bestätigen.
-3. Nach der Eintragung im Handelsregister in `RECHTLICHES`: „i. G.“ aus `firma` entfernen, `registernummer` eintragen. `ust_id` nach Erteilung.
+3. In `RECHTLICHES`: `registernummer` eintragen, sobald sie vorliegt. `ust_id` nach Erteilung.
 4. Impressum und Datenschutzerklärung fachkundig prüfen lassen.
 5. Google Search Console: Domain bestätigen, `https://apollo-fm.de/sitemap.xml` einreichen.
 
