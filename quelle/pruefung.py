@@ -37,6 +37,7 @@ async def main():
         versand, antwort = [], {'body': '{"success":true}'}
         async def formular_attrappe(route):
             versand.append(route.request)
+            if antwort.pop('ausfall', None): return await route.abort()
             await route.fulfill(status=200, content_type='application/json', body=antwort['body'],
                                 headers={'Access-Control-Allow-Origin': '*'})
         await ctx.route('https://script.google.com/**', formular_attrappe)
@@ -204,10 +205,11 @@ async def main():
             await pg.click('form button[type=submit]'); await pg.wait_for_timeout(600)
             r = await pg.evaluate('({err: !document.querySelector("[data-state=err]").hidden, ok: !document.querySelector("[data-state=ok]").hidden, name: document.querySelector("#k-name").value, mail: document.querySelector("[data-mailto]").href})')
             if not r['err'] or r['ok'] or not r['name'] or 'Muster' not in r['mail']: probleme.append(f'Fehlgeschlagener Versand: keine ehrliche Fehlermeldung ({r})')
-            antwort['body'] = '{"success":true}'
+            antwort['body'] = '{"success":true}'; antwort['ausfall'] = True   # danach: ein Aussetzer, die Wiederholung muss ankommen
             if any(v.method != 'POST' or not v.headers.get('content-type', '').startswith('text/plain') for v in versand): probleme.append('Formular: Anfrage muss als POST mit text/plain gehen, sonst scheitert CORS bei Apps Script')
-        await pg.click('form button[type=submit]'); await pg.wait_for_timeout(600)
+        await pg.click('form button[type=submit]'); await pg.wait_for_timeout(2600)
         if not await pg.evaluate('[...document.querySelectorAll("[data-state=info],[data-state=ok]")].some(e => !e.hidden)'): probleme.append('Gültiges Formular: keine Rückmeldung')
+        if versand and (len(versand) != 3 or versand[1].post_data != versand[2].post_data): probleme.append(f'Formular: Wiederholung nach Aussetzer fehlt oder ist nicht identisch ({len(versand)} Anfragen)')
         r = await pg.evaluate('({info: document.querySelector("[data-state=info]")?.hidden === false, ok: !document.querySelector("[data-state=ok]").hidden})')
         infos.append(f'Formular gültig abgeschickt (Versand abgefangen): Entwurfshinweis sichtbar={r["info"]}, Erfolgsmeldung={r["ok"]}')
         await pg.close()
