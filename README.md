@@ -47,6 +47,7 @@ cd quelle && python3 build.py && python3 pruefung.py   # pruefung.py braucht pla
   - Der Code des Scripts liegt nicht in diesem Repo.
   - Gesendet wird als `text/plain`, weil Apps Script keine CORS-Voranfragen beantwortet. Die Content-Security-Policy erlaubt dafür `script.google.com` und `script.googleusercontent.com`.
   - Nach Änderungen am Script: Bereitstellungen verwalten → Bearbeiten → Neue Version. So bleibt die Adresse gleich.
+  - Bei kurzen Aussetzern sendet die Seite dieselbe Anfrage bis zu zweimal erneut, das Script stellt sie nur einmal zu.
   - Schlägt der Versand fehl, zeigt die Seite einen Hinweis mit vorausgefülltem E-Mail-Link und der Telefonnummer.
 - `pruefung.py` fängt den Versand ab und verschickt nichts.
 - Im Entwurf (`ENTWURF = True`) wird nichts gesendet; nach erfolgreicher Prüfung erscheint ein Entwurfshinweis.

@@ -161,15 +161,26 @@
       // text/plain, weil Google Apps Script keine CORS-Voranfrage (OPTIONS) beantwortet
       var abbruch = new AbortController();
       var frist = setTimeout(function () { abbruch.abort(); }, 45000);
-      fetch(endpoint, {
-        method: 'POST',
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify(daten),
-        signal: abbruch.signal
-      }).then(function (r) {
-        if (!r.ok) throw new Error('HTTP ' + r.status);
-        return r.json();
-      }).then(function (res) {
+      var inhalt = JSON.stringify(daten);
+      // Bei kurzen Aussetzern bis zu zweimal wiederholen. Das Script stellt dieselbe Anfrage nur einmal zu.
+      var senden = function (rest) {
+        return fetch(endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: inhalt,
+          signal: abbruch.signal
+        }).then(function (r) {
+          if (!r.ok) throw new Error('HTTP ' + r.status);
+          return r.json();
+        }).then(function (res) {
+          if (res && ['fehler', 'ausgelastet', 'mail'].indexOf(res.grund) >= 0) throw new Error(res.grund);
+          return res;
+        }).catch(function (e) {
+          if (!rest || abbruch.signal.aborted) throw e;
+          return new Promise(function (weiter) { setTimeout(weiter, 1500); }).then(function () { return senden(rest - 1); });
+        });
+      };
+      senden(2).then(function (res) {
         if (res && res.success === true) {
           form.reset();
           felder.forEach(function (el) { el.removeAttribute('aria-invalid'); });
