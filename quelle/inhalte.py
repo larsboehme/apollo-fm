@@ -26,7 +26,7 @@ GEBIET = 'am Niederrhein, im Ruhrgebiet und in Düsseldorf'   # wird als „… 
 GEBIET_KURZ = 'Niederrhein · Ruhrgebiet · Düsseldorf'
 ORTE = ['Duisburg', 'Moers', 'Wesel', 'Dinslaken', 'Kamp-Lintfort', 'Rheinberg', 'Xanten', 'Kleve', 'Kevelaer', 'Geldern', 'Goch', 'Emmerich am Rhein', 'Krefeld', 'Viersen', 'Neuss', 'Düsseldorf', 'Ratingen', 'Oberhausen', 'Mülheim an der Ruhr', 'Essen', 'Bottrop', 'Gelsenkirchen']
 MINDEST = '1.000 €'
-FORM_ENDPOINT = 'https://formsubmit.co/ajax/' + EMAIL   # Versandweg im Live-Betrieb
+FORM_ENDPOINT = 'https://script.google.com/macros/s/AKfycbytQL2gDYXvWQ22jObr5duMjEYfa9a2aq5gVqccQo1bOALI0ckeIWbp2SOrmmPHgUehQA/exec'   # Web-App-Adresse des Google Apps Script (https://script.google.com/macros/s/…/exec), Versandweg im Live-Betrieb
 
 # None = noch offen, wird auf der Seite weggelassen.
 RECHTLICHES = {

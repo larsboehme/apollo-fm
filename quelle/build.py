@@ -3,7 +3,7 @@
   python3 build.py            -> ../docs     (für GitHub Pages, saubere URLs)
   python3 build.py vorschau   -> ../vorschau (Links auf index.html, für Vorschau ohne Webserver)
 """
-import os, sys, json, shutil, html
+import os, re, sys, json, shutil, html
 from datetime import date
 from PIL import Image
 from inhalte import *
@@ -19,6 +19,9 @@ STAND = '30.12.2026'
 offen = [k for k in ('firma', 'vertreten_durch', 'verantwortlich', 'mail_anbieter') if not RECHTLICHES[k]]
 if not ENTWURF and offen:
     sys.exit('Abbruch: ENTWURF=False, aber diese Pflichtangaben fehlen noch: ' + ', '.join(offen))
+
+if not ENTWURF and not VORSCHAU and not re.fullmatch(r'https://script\.google\.com/macros/s/[\w-]+/exec', FORM_ENDPOINT):
+    sys.exit('Abbruch: FORM_ENDPOINT in inhalte.py ist keine Web-App-Adresse (https://script.google.com/macros/s/…/exec).')
 
 ANZEIGENAME = RECHTLICHES['firma'] or MARKE   # bis zur Gründung nur die Marke, kein Rechtsformzusatz
 ENDPOINT = '' if (ENTWURF or VORSCHAU) else FORM_ENDPOINT
@@ -123,7 +126,7 @@ NAV = [('leistungen/', 'Leistungen'), ('branchen/', 'Branchen'), ('standorte/dui
 
 
 def csp():
-    connect = "'self'" + ('' if not ENDPOINT else ' https://formsubmit.co')
+    connect = "'self'" + ('' if not ENDPOINT else ' https://script.google.com https://script.googleusercontent.com')   # Apps Script leitet die Antwort um
     return (f"default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; "
             f"connect-src {connect}; form-action 'self'; base-uri 'self'; object-src 'none'")
 
@@ -325,16 +328,15 @@ def formular(prefix, tiefe, vorwahl=''):
     return f'''<form class="form" data-form="anfrage" data-ziel="{EMAIL}" data-endpoint="{ENDPOINT}" novalidate>
   <p class="notice notice-err err-summary" data-state="summary" role="alert" tabindex="-1" hidden></p>
   <p class="hint">Felder mit <span class="req">*</span> sind Pflichtfelder.</p>
-  <div class="form-row">{feld('name', 'Ihr Name', auto='name', extra='minlength="2"')}{feld('firma', 'Unternehmen', auto='organization', extra='minlength="2"')}</div>
-  <div class="form-row">{feld('email', 'E-Mail', 'email', auto='email')}{feld('telefon', 'Telefon', 'tel', req=False, auto='tel', extra='pattern="[0-9+\\(\\)\\/\\- ]{6,}" data-pattern="Bitte nur Ziffern, Leerzeichen und + ( ) / -."')}</div>
-  <div class="form-row">{sel('objektart', 'Art des Objekts', obj)}{feld('ort', 'PLZ und Ort des Objekts', auto='postal-code', extra='minlength="4"', hint='z. B. 47051 Duisburg')}</div>
-  <div class="form-row">{sel('leistung', 'Hauptsächlich gewünschte Leistung', leist)}{feld('flaeche', 'Fläche (ca. m²)', req=False, extra='inputmode="numeric" pattern="[0-9 .,]*" data-pattern="Bitte nur eine Zahl angeben."')}</div>
+  <div class="form-row">{feld('name', 'Ihr Name', auto='name', extra='minlength="2" maxlength="120"')}{feld('firma', 'Unternehmen', auto='organization', extra='minlength="2" maxlength="160"')}</div>
+  <div class="form-row">{feld('email', 'E-Mail', 'email', auto='email', extra='maxlength="200"')}{feld('telefon', 'Telefon', 'tel', req=False, auto='tel', extra='maxlength="40" pattern="[0-9+\\(\\)\\/\\- ]{6,}" data-pattern="Bitte nur Ziffern, Leerzeichen und + ( ) / -."')}</div>
+  <div class="form-row">{sel('objektart', 'Art des Objekts', obj)}{feld('ort', 'PLZ und Ort des Objekts', auto='postal-code', extra='minlength="4" maxlength="120"', hint='z. B. 47051 Duisburg')}</div>
+  <div class="form-row">{sel('leistung', 'Hauptsächlich gewünschte Leistung', leist)}{feld('flaeche', 'Fläche (ca. m²)', req=False, extra='inputmode="numeric" maxlength="20" pattern="[0-9 .,]*" data-pattern="Bitte nur eine Zahl angeben."')}</div>
   <div class="field"><label for="{prefix}-nachricht">Rhythmus und Wünsche <span class="req" aria-hidden="true">*</span></label>
-    <textarea id="{prefix}-nachricht" name="nachricht" required minlength="10" aria-describedby="{prefix}-nachricht-err" placeholder="Zum Beispiel: Büro mit 12 Arbeitsplätzen, Reinigung 3× pro Woche nach 18 Uhr, Sanitär täglich"></textarea>
+    <textarea id="{prefix}-nachricht" name="nachricht" required minlength="10" maxlength="5000" aria-describedby="{prefix}-nachricht-err" placeholder="Zum Beispiel: Büro mit 12 Arbeitsplätzen, Reinigung 3× pro Woche nach 18 Uhr, Sanitär täglich"></textarea>
     <span class="err" id="{prefix}-nachricht-err" aria-live="polite"></span></div>
   <input class="hp" type="text" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true">
-  <input type="hidden" name="_subject" value="Anfrage über {DOMAIN}">
-  <input type="hidden" name="_template" value="table">
+  <input type="hidden" name="_seite" value="website">
   <div class="field"><label class="consent" for="{prefix}-ds"><input id="{prefix}-ds" type="checkbox" name="datenschutz" value="ja" required aria-describedby="{prefix}-ds-err">
     <span>Ich bin einverstanden, dass meine Angaben zur Bearbeitung der Anfrage verarbeitet werden. Details in der <a href="{link('datenschutz/', tiefe)}">Datenschutzerklärung</a>. <span class="req" aria-hidden="true">*</span></span></label>
     <span class="err" id="{prefix}-ds-err" aria-live="polite"></span></div>
@@ -781,7 +783,7 @@ def landingseite():
     <ul>{''.join(f'<li><button type="button" data-region="{r["id"]}" data-ort="{o[0]}" aria-pressed="false">{o[0]}</button></li>' for o in r['orte'])}</ul></div>''' for r in LANDING_REGIONEN)
     schritte = ''.join(f'<li class="step"><div class="step-top"><span class="step-ico">{ico(i)}</span><span class="step-label">Schritt {n}</span></div><h3>{h}</h3><p>{E(x)}</p></li>'
                        for n, (i, h, x) in enumerate(SCHRITTE, 1))
-    form = formular('k', t).replace(f'value="Anfrage über {DOMAIN}"', f'value="Anfrage über {DOMAIN}/{LANDING_PFAD}"')
+    form = formular('k', t).replace('name="_seite" value="website"', 'name="_seite" value="kennenlernen"')
     inhalt = f'''<section class="lp-hero" aria-labelledby="lp-h"><div class="lp-hero-in">
   <div class="lp-hero-text">
     <p class="kicker">Eine Minute mit Lars Böhme</p>
@@ -879,7 +881,8 @@ def datenschutz():
   <p>Die Website wird über GitHub Pages bereitgestellt, einen Dienst der GitHub, Inc., USA. Beim Aufruf verarbeitet der Hoster technisch notwendige Daten, insbesondere IP-Adresse, Datum und Uhrzeit, aufgerufene Seite und Browserinformationen, um die Seite auszuliefern und die Sicherheit des Dienstes zu gewährleisten. Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO. Dabei kann eine Übermittlung in die USA stattfinden. GitHub ist nach eigenen Angaben unter dem EU-US Data Privacy Framework zertifiziert.</p>
   <h2>4. Kontaktformular</h2>
   <p>Wenn Sie das Formular nutzen, verarbeiten wir Ihre Angaben (Name, Unternehmen, E-Mail, optional Telefon, Angaben zum Objekt und Ihre Nachricht), um Ihre Anfrage zu bearbeiten und ein Angebot zu erstellen. Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO (vorvertragliche Maßnahmen).</p>
-  <p>Technisch läuft der Versand über FormSubmit (formsubmit.co), einen Dienst von Devro LABS. Ihre Eingaben werden an FormSubmit übertragen und von dort per E-Mail an {EMAIL} weitergeleitet. Dabei können Daten auch außerhalb der EU verarbeitet werden. Alternativ erreichen Sie uns ohne Formular per E-Mail oder Telefon.</p>
+  <p>Für den Versand nutzen wir Google Workspace (Google Cloud EMEA Limited, Dublin, Irland) als Auftragsverarbeiter. Beim Absenden überträgt Ihr Browser Ihre Eingaben und technisch bedingt Ihre IP-Adresse an Server von Google. Ein von uns eingerichtetes Programm (Google Apps Script) schickt die Anfrage per E-Mail an {EMAIL} und trägt sie in eine Tabelle in unserem Google-Konto ein. Erst beim Absenden wird eine Verbindung zu Google aufgebaut, nicht schon beim Aufruf der Seite.</p>
+  <p>Dabei können Daten auch in den USA verarbeitet werden. Die Google LLC ist nach eigenen Angaben unter dem EU-US Data Privacy Framework zertifiziert. Alternativ erreichen Sie uns ohne Formular per E-Mail oder Telefon.</p>
   <h2>5. Kontakt per E-Mail oder Telefon</h2>
   <p>Wenn Sie uns per E-Mail oder Telefon kontaktieren, verarbeiten wir Ihre Angaben zur Bearbeitung Ihres Anliegens (Art. 6 Abs. 1 lit. b bzw. f DSGVO). Unser E-Mail-Postfach wird betrieben von: {ph('mail_anbieter', 'E-Mail-Anbieter')}.</p>
   <h2>6. Speicherdauer</h2>

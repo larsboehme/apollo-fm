@@ -34,10 +34,12 @@ async def main():
         b = await p.chromium.launch(executable_path='/usr/bin/google-chrome')
         ctx = await b.new_context(viewport={'width': 1366, 'height': 900})
         # Formularversand abfangen: die Prüfung darf nie echte Anfragen verschicken
+        versand, antwort = [], {'body': '{"success":true}'}
         async def formular_attrappe(route):
-            await route.fulfill(status=200, content_type='application/json', body='{"success":"true"}',
-                                headers={'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': '*'})
-        await ctx.route('https://formsubmit.co/**', formular_attrappe)
+            versand.append(route.request)
+            await route.fulfill(status=200, content_type='application/json', body=antwort['body'],
+                                headers={'Access-Control-Allow-Origin': '*'})
+        await ctx.route('https://script.google.com/**', formular_attrappe)
         seiten, gesehen, offen = {}, set(), ['/']
         landing = f'/{LANDING_PFAD}'
         hat_landing = os.path.isfile(os.path.join(ROOT, LANDING_PFAD, 'index.html'))
@@ -197,6 +199,13 @@ async def main():
         infos.append(f'Formular mit falscher E-Mail/Telefon: {r}')
         if len(r) != 2: probleme.append(f'Formatprüfung unerwartet: {r}')
         await pg.fill('#k-email', 'test@example.com'); await pg.fill('#k-telefon', '0203 123456')
+        if await pg.evaluate('document.querySelector("form[data-form]").dataset.endpoint !== ""'):
+            antwort['body'] = '{"success":false,"grund":"limit"}'
+            await pg.click('form button[type=submit]'); await pg.wait_for_timeout(600)
+            r = await pg.evaluate('({err: !document.querySelector("[data-state=err]").hidden, ok: !document.querySelector("[data-state=ok]").hidden, name: document.querySelector("#k-name").value, mail: document.querySelector("[data-mailto]").href})')
+            if not r['err'] or r['ok'] or not r['name'] or 'Muster' not in r['mail']: probleme.append(f'Fehlgeschlagener Versand: keine ehrliche Fehlermeldung ({r})')
+            antwort['body'] = '{"success":true}'
+            if any(v.method != 'POST' or not v.headers.get('content-type', '').startswith('text/plain') for v in versand): probleme.append('Formular: Anfrage muss als POST mit text/plain gehen, sonst scheitert CORS bei Apps Script')
         await pg.click('form button[type=submit]'); await pg.wait_for_timeout(600)
         if not await pg.evaluate('[...document.querySelectorAll("[data-state=info],[data-state=ok]")].some(e => !e.hidden)'): probleme.append('Gültiges Formular: keine Rückmeldung')
         r = await pg.evaluate('({info: document.querySelector("[data-state=info]")?.hidden === false, ok: !document.querySelector("[data-state=ok]").hidden})')
